@@ -1,0 +1,38 @@
+{% load static %}<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Forum{% endblock %}</title>
+  {# Zasada projektu: ZERO inline JS/CSS — tylko pliki statyczne (ułatwia CSP, R-04) #}
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="{% url 'post_list' %}" class="brand">Forum</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'post_create' %}">Nowy post</a>
+        <a href="{% url 'password_change' %}">Zmień hasło</a>
+        <span class="muted">{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit">Wyloguj</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Zaloguj</a>
+        <a href="{% url 'register' %}">Załóż konto</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

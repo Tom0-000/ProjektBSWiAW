@@ -1,0 +1,30 @@
+# PRODUKCJA na EC2 (próg 3,0): Caddy (TLS, Let's Encrypt) -> app (gunicorn).
+# Baza: Amazon RDS w prywatnej podsieci (POSTGRES_HOST w .env na serwerze).
+# Uruchom: docker compose -f docker-compose.prod.yml up -d --build
+services:
+  app:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    # Port 8000 NIE jest publikowany na hoście — dostęp tylko przez Caddy.
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?ustaw DOMAIN w .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:

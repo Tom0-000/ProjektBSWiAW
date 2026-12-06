@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if is_edit %}Edytuj post{% else %}Nowy post{% endif %}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <button type="submit">Zapisz</button>
+</form>
+{% endblock %}

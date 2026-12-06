@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Posty</h1>
+{% for post in page %}
+  <article class="card">
+    <h2><a href="{% url 'post_detail' post.pk %}">{{ post.title }}</a></h2>
+    <p class="muted">{{ post.author.username }} · {{ post.created_at|date:"Y-m-d H:i" }}</p>
+  </article>
+{% empty %}
+  <p>Brak postów.</p>
+{% endfor %}
+<nav class="pager">
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">« Nowsze</a>{% endif %}
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Starsze »</a>{% endif %}
+</nav>
+{% endblock %}

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# [CICD-SEC-5] minimalne uprawnienia tokenu GITHUB_TOKEN
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Testy (w tym testy bezpieczeństwa)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Instalacja zależności
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Klucz tylko dla CI (losowy, nie jest sekretem)
+        run: echo "DJANGO_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
+
+      - name: Brakujące migracje
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Django deploy checklist
+        run: python manage.py check --deploy
+
+      - name: Testy
+        run: pytest
+
+  gitleaks:
+    name: Skan sekretów (gitleaks, cała historia)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
+            git /repo --redact --verbose

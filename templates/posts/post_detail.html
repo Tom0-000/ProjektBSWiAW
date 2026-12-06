@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<article class="card">
+  {# [W-08] Treść użytkownika zawsze przez autoescape; nigdy |safe ani mark_safe #}
+  <h1>{{ post.title }}</h1>
+  <p class="muted">{{ post.author.username }} · {{ post.created_at|date:"Y-m-d H:i" }}</p>
+  <div class="body">{{ post.body|linebreaksbr }}</div>
+  {% if user.is_authenticated and user.pk == post.author_id %}
+    <div class="actions">
+      <a href="{% url 'post_edit' post.pk %}">Edytuj</a>
+      <form method="post" action="{% url 'post_delete' post.pk %}" class="inline" data-confirm="Usunąć ten post?">
+        {% csrf_token %}<button type="submit" class="danger">Usuń</button>
+      </form>
+    </div>
+  {% endif %}
+</article>
+
+<h2>Komentarze</h2>
+{% for comment in comments %}
+  <div class="comment">
+    <p class="muted">{{ comment.author.username }} · {{ comment.created_at|date:"Y-m-d H:i" }}</p>
+    <div>{{ comment.body|linebreaksbr }}</div>
+    {% if user.is_authenticated and user.pk == comment.author_id %}
+      <div class="actions">
+        <a href="{% url 'comment_edit' comment.pk %}">Edytuj</a>
+        <form method="post" action="{% url 'comment_delete' comment.pk %}" class="inline" data-confirm="Usunąć komentarz?">
+          {% csrf_token %}<button type="submit" class="danger">Usuń</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+{% empty %}
+  <p>Brak komentarzy.</p>
+{% endfor %}
+
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'comment_create' post.pk %}">
+    {% csrf_token %}
+    {{ comment_form.as_div }}
+    <button type="submit">Dodaj komentarz</button>
+  </form>
+{% else %}
+  <p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Zaloguj się</a>, aby komentować.</p>
+{% endif %}
+{% endblock %}

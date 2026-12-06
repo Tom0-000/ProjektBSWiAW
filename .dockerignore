@@ -1,0 +1,15 @@
+# .git NIE trafia do obrazu (W-17), sekrety też nie (W-12)
+.git
+.github
+.env
+.env.*
+*.tfstate*
+.terraform
+infra
+docs
+tests
+.venv
+venv
+__pycache__
+db.sqlite3
+staticfiles

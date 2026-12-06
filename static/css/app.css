@@ -1,0 +1,14 @@
+body { font-family: system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 0 1rem; color: #1f2328; }
+nav { display: flex; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid #d0d7de; flex-wrap: wrap; }
+.brand { font-weight: 700; margin-right: auto; }
+.inline { display: inline; }
+.muted { color: #656d76; font-size: .9rem; }
+.card, .comment { border: 1px solid #d0d7de; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+.body { white-space: normal; overflow-wrap: anywhere; }
+.actions { display: flex; gap: .75rem; align-items: center; margin-top: .5rem; }
+.danger { color: #cf222e; }
+.messages { background: #ddf4ff; padding: .5rem 1.5rem; border-radius: 6px; }
+form div { margin: .5rem 0; }
+input, textarea { width: 100%; box-sizing: border-box; padding: .4rem; }
+.errorlist { color: #cf222e; }
+.pager { display: flex; justify-content: space-between; margin: 1rem 0; }

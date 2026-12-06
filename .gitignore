@@ -1,0 +1,27 @@
+# --- Sekrety (W-12) — NIGDY do repo ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Stan Terraform zawiera sekrety w jawnym tekście!
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+!example.tfvars
+
+# --- Python / Django ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+db.sqlite3
+staticfiles/
+.pytest_cache/
+.coverage
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+.DS_Store
