@@ -1,0 +1,13 @@
+# Wyjątki dla Trivy (R-07). Każdy wpis = świadoma akceptacja ryzyka z uzasadnieniem i datą wygaśnięcia.
+# Po dacie "exp" wyjątek przestaje działać i Trivy znowu zablokuje build, więc trzeba sprawdzić temat ponownie.
+#
+# Poniższe pozycje Trivy zgłasza w celu "Python" bez ścieżki pliku, na podstawie SBOM dołączonego
+# do obrazu bazowego python:3.13-slim ("Third-party SBOM" w logu). Pakiety msgpack, urllib3
+# i setuptools NIE są zainstalowane w site-packages (Trivy pokazał tam pip 26.2.2 i nasze zależności,
+# wszystkie z 0 podatności), a pip-audit dla requirements.txt jest czysty.
+# Nasz kod nie używa tych bibliotek. Do ponownej weryfikacji przy aktualizacji obrazu bazowego.
+CVE-2026-114613 exp:2027-02-28
+GHSA-6v7p-g79w-8964 exp:2027-02-28
+CVE-2025-47273 exp:2027-02-28
+CVE-2026-97687 exp:2027-02-28
+CVE-2026-97689 exp:2027-02-28
