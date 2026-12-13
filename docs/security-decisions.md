@@ -15,3 +15,12 @@
 | Gitleaks w pre-commit i w CI | Sekret zatrzymany przed commitem. Repo jest publiczne, więc wyciek byłby natychmiastowy | W-12, W-28 |
 | Dostęp do EC2 przez SSM Session Manager zamiast SSH | Port 22 zamknięty | W-31 |
 | RDS bez publicznego IP, SG tylko z SG aplikacji | Baza nieosiągalna z internetu | W-19 |
+| django-axes: blokada pary IP + login po 5 błędnych próbach na 15 min | Blokada samego IP uderzałaby w użytkowników za NAT, a samego loginu pozwalałaby wyłączyć cudze konto z dowolnego IP. Para ogranicza oba skutki | W-29 |
+| Logger `security` (logowania, błędy, blokady, 403, zmiany MFA/e-maila) | Format: czas, zdarzenie, użytkownik, IP. Nie logujemy haseł ani kodów; znaki nowej linii w loginach są usuwane (log forging) | W-30 |
+| Prawdziwe IP z `X-Forwarded-For` tylko przy `DJANGO_TRUSTED_PROXY_COUNT` > 0, bierzemy N-ty wpis od prawej | Lewe wpisy klient może sfałszować. Caddy=1, ALB=1, ALB+Caddy=2. Zła wartość = podszywanie się pod IP, więc domyślnie 0 | W-29, W-30 |
+| Strony 403/404/500 bez szczegółów technicznych, `DEBUG=False` domyślnie, `/.git` zwraca 404 (WhiteNoise i Caddy nie serwują ukrytych plików) | Brak wycieków | W-17 |
+| Logowanie przez POST, sesja w ciasteczku HttpOnly | Brak haseł i tokenów w URL | W-18 |
+| Sesja: 30 min bezczynności, 8 h bezwzględnie | Skraca okno przejęcia sesji | R-11 |
+| Zmiana hasła, e-maila i MFA wymaga podania hasła | Przejęta sesja nie wystarcza do przejęcia konta | R-11 |
+| CSP: `default-src 'none'`, `script-src 'self'`, bez `unsafe-inline` | Ogranicza skutki XSS. Dlatego brak inline JS/CSS i QR jako `data:` obraz | R-04 |
+| MFA TOTP opcjonalne, kod w tym samym formularzu logowania; kod nie może być użyty dwa razy, opóźnienie po błędnym kodzie | Prostota i anty-replay. Błędny kod liczy się do blokady axes | R-03 |

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Włącz MFA{% endblock %}
+{% block content %}
+<h1>Włącz MFA (TOTP)</h1>
+<ol>
+  <li>Zeskanuj kod QR aplikacją uwierzytelniającą (np. Google Authenticator, Aegis).</li>
+  <li>Wpisz wygenerowany 6-cyfrowy kod i swoje hasło.</li>
+</ol>
+<p><img src="{{ qr }}" alt="Kod QR do aplikacji uwierzytelniającej" width="220" height="220"></p>
+<p class="muted">Bez skanera wpisz ręcznie klucz: <code>{{ secret }}</code></p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <button type="submit">Potwierdź i włącz</button>
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Wyłącz MFA{% endblock %}
+{% block content %}
+<h1>Wyłącz MFA</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <button type="submit">Wyłącz MFA</button>
+</form>
+{% endblock %}
