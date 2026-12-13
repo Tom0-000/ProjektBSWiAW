@@ -1,55 +1,84 @@
 # Dowody spełnienia wymagań
 
-Zasada z checklisty: **czego nie da się pokazać, to się nie liczy.** Każdy wiersz ma
-wskazywać konkretny dowód: test, zrzut z `docs/img/`, wynik komendy albo link do pipeline'u.
+Zasada z checklisty: **czego nie da się pokazać, to się nie liczy.** Każdy wiersz wskazuje
+konkretny dowód: test, zrzut z [`img/`](img/), plik z [`scans/`](scans/), wynik komendy
+albo link do pipeline'u.
 
-Status: ⬜ do zrobienia · 🟨 w toku · ✅ gotowe
+Status: ⬜ do zrobienia · 🟨 w toku · ✅ gotowe (sprawdzone na produkcji / w Actions)
+Osoba: A = aplikacja, B = infrastruktura, C = CI/CD i dokumentacja.
+
+Konwencja nazw zrzutów: `img/<ID>-<krótki-opis>.png`, np. `img/W-25-branch-protection.png`.
+Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzucamy do `scans/`.
 
 ## Próg 3,0
 
-| ID | Wymaganie | Jak pokazujemy | Status |
+| ID | Osoba | Jak pokazujemy | Status |
 |---|---|---|---|
-| W-01 | Rejestracja, logowanie, wylogowanie, CRUD postów i komentarzy | Demo na żywo + `test_W01_*` | 🟨 |
-| W-02 | Argon2id | `test_W02_*` + `SELECT password FROM auth_user LIMIT 1` (prefiks `argon2$argon2id$`) | 🟨 |
-| W-03 | Brak domyślnych kont | Brak `django.contrib.admin` i seedów; `python manage.py audit_default_accounts` na produkcji (zrzut) | 🟨 |
-| W-04 | Secure, HttpOnly, SameSite | `test_W04_*` + zrzut DevTools → Application → Cookies na produkcji | 🟨 |
-| W-05 | Nowa sesja po logowaniu, wylogowanie po stronie serwera | `test_W05_*` (2 testy) | 🟨 |
-| W-06 | CSRF, brak zmian przez GET | `test_W06_*` | 🟨 |
-| W-07 | Autoryzacja na serwerze | `test_W07_*` + demo: zmiana ID w URL → 403 | 🟨 |
-| W-08 | XSS | `test_W08_*` + demo: post z `<script>` wyświetla się jako tekst | 🟨 |
-| W-09 | SQLi: ORM | `test_W09_*` + `grep -rn "raw(\|cursor\|extra(" --include=*.py` daje pusty wynik | 🟨 |
-| W-10 | Walidacja serwerowa | `test_W10_*` + demo: wysłanie żądania z pominięciem `maxlength` w przeglądarce (curl/DevTools) | 🟨 |
-| W-11 | Domena, HTTPS, HTTP→HTTPS | Zrzut SSL Labs (ocena A/A+), `sslscan <domena>`, `curl -I http://<domena>` → 308 | ⬜ |
-| W-12 | Sekrety poza repo i historią | `.gitignore`, job `gitleaks` w CI (cała historia) | 🟨 |
-| W-13 | Dokumentacja | README + `docs/` | 🟨 |
+| W-01 | A | Demo na żywo + `test_W01_*` | 🟨 |
+| W-02 | A | `test_W02_*` + `SELECT password FROM auth_user LIMIT 1` (prefiks `argon2$argon2id$`) → `img/W-02-hash.png` | 🟨 |
+| W-03 | A/C | Brak `django.contrib.admin` i seedów; `audit_default_accounts` uruchamiany automatycznie przy każdym wdrożeniu (log joba *Deploy*) + `img/W-03-audit.png` | 🟨 |
+| W-04 | A/C | `test_W04_*` + ZAP w CI (reguły 10010, 10011, 10054 = FAIL) + `img/W-04-cookies-devtools.png` z produkcji | 🟨 |
+| W-05 | A | `test_W05_*` (2 testy) | 🟨 |
+| W-06 | A | `test_W06_*` | 🟨 |
+| W-07 | A | `test_W07_*` + demo: zmiana ID w URL → 403 | 🟨 |
+| W-08 | A | `test_W08_*` + demo: post z `<script>` wyświetla się jako tekst | 🟨 |
+| W-09 | A | `test_W09_*` + `grep -rn "raw(\|cursor\|extra(" --include=*.py` daje pusty wynik; CodeQL bez alertów SQLi | 🟨 |
+| W-10 | A | `test_W10_*` + demo: żądanie z pominięciem `maxlength` (curl/DevTools) | 🟨 |
+| W-11 | B/C | `img/W-11-ssllabs.png` (A/A+), `scans/W-11-https-sslscan.txt` (sslscan + `curl -I http://` → 301/308); smoke test w jobie *Deploy* | ⬜ |
+| W-12 | C | `.gitignore`, `.env.example`, pre-commit gitleaks, job `gitleaks` w CI (cała historia), push protection | 🟨 |
+| W-13 | C | [`README`](../README.md), [`architecture`](architecture.md), [`security-decisions`](security-decisions.md), [`cicd`](cicd.md), [`team`](team.md), [`ai-usage`](ai-usage.md) | 🟨 |
 
 ## Próg 3,5
 
-| ID | Jak pokazujemy | Status |
-|---|---|---|
-| W-14 | `test_W14_*` | 🟨 |
-| W-15 | `test_W15_*` + demo | 🟨 |
-| W-16 | securityheaders.com (zrzut) + `curl -I https://<domena>` | ⬜ |
-| W-17 | `curl https://<domena>/.git/config` → 404; strona 404/500 bez stack trace; `DEBUG=False` | ⬜ |
-| W-18 | Brak tokenów i haseł w URL: logowanie przez POST, sesja w ciasteczku | ⬜ |
-| W-19 | RDS: `publicly_accessible=false`, SG tylko z SG aplikacji (zrzut z konsoli/Terraform) + `nc -vz <rds-endpoint> 5432` z internetu → timeout | ⬜ |
-| W-20 | `\du` w psql: użytkownik aplikacji bez `SUPERUSER`/`CREATEDB`/`CREATEROLE` | ⬜ |
-| W-21 | Zakładka Actions: CI przy PR, testy `test_W*` | 🟨 |
+| ID | Osoba | Jak pokazujemy | Status |
+|---|---|---|---|
+| W-14 | A | `test_W14_*` | 🟨 |
+| W-15 | A | `test_W15_*` + demo | 🟨 |
+| W-16 | A/C | `img/W-16-securityheaders.png` + `scans/W-16-W-17-headers-git.txt`; ZAP (10020, 10021 = FAIL) | ⬜ |
+| W-17 | A/C | `test_W17_*` (404/403 bez stack trace, `/.git/config` → 404, DEBUG wyłączony); `scans/W-16-W-17-headers-git.txt` z produkcji; smoke test w *Deploy*; ZAP (10023, 90022 = FAIL) | 🟨 kod ✅, zrzut z produkcji ⬜ |
+| W-18 | A | `test_W18_no_secrets_in_url`; logowanie przez POST, sesja w ciasteczku; ZAP (10024 = FAIL) | ✅ |
+| W-19 | B | Terraform `publicly_accessible=false` + SG; `scans/W-19-rds-niedostepna.txt` (nc z internetu → brak połączenia) | ⬜ |
+| W-20 | B | `\du` w psql: użytkownik aplikacji bez `SUPERUSER`/`CREATEDB`/`CREATEROLE` → `img/W-20-du.png` | ⬜ |
+| W-21 | C | Zakładka *Checks* w dowolnym PR: job „Testy (w tym testy bezpieczeństwa)” → `img/W-21-pr-checks.png` | 🟨 |
 
-## Próg 4,0 i wyżej
+## Próg 4,0
 
-Uzupełniamy według [`plan.md`](plan.md).
+| ID | Osoba | Jak pokazujemy | Status |
+|---|---|---|---|
+| W-22 | B | Zrzut ALB + target group (health check `/healthz`) | ⬜ |
+| W-23 | B | `sslmode=verify-full` + `SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid();` → `t` | ⬜ |
+| W-24 | C | [`deploy.yml`](../.github/workflows/deploy.yml): run po merge → `img/W-24-deploy-run.png`; krok „Kto wdraża” = `assumed-role/github-actions-deploy`; brak kluczy w repo; [`infra/github-oidc.tf`](../infra/github-oidc.tf) | 🟨 |
+| W-25 | C | `img/W-25-branch-protection.png` + `img/W-25-push-odrzucony.png` ([instrukcja](github-settings.md)) | ⬜ |
+| W-26 | C | [`codeql.yml`](../.github/workflows/codeql.yml) + Security → Code scanning → `img/W-26-codeql.png` | 🟨 |
+| W-27 | C | Job `SCA (pip-audit)` w CI + Dependabot alerts/PR-y → `img/W-27-dependabot.png` | 🟨 |
+| W-28 | C | Secret scanning + push protection (`img/W-26-28-code-security.png`) + job `gitleaks` | 🟨 |
+| W-29 | A | `test_W29_*`; demo: 5 błędnych prób → odpowiedź 429 (django-axes) | ✅ |
+| W-30 | A | `test_W30_*`; fragment logu `SECURITY ... login_failed user=... ip=...` (prawdziwe IP zza ALB, bez haseł) | 🟨 kod ✅, fragment logu z produkcji ⬜ |
+| W-31 | B/C | Zrzut SG; `scans/W-31-nmap-top1000.txt` i `scans/W-31-nmap-wybrane.txt` (otwarte tylko 80/443, 22 zamknięty/filtrowany) | ⬜ |
+| W-32 | C | `scans/` z workflow „Skany produkcji”: nmap, sslscan, ZAP baseline (`W-32-zap-baseline.html`) + ZAP przy każdym PR | 🟨 |
 
-## Dowody po stronie aplikacji (Osoba A)
+## Próg 4,5 (elementy rozszerzone)
 
-| ID | Dowód | Status |
-|---|---|---|
-| W-17 | `test_W17_*` (404/403 bez stack trace, `/.git/config` → 404, DEBUG wyłączony) | ✅ kod, ⬜ zrzut z produkcji |
-| W-18 | `test_W18_no_secrets_in_url` | ✅ |
-| W-29 | `test_W29_*`; demo: 5 błędnych prób → odpowiedź 429 | ✅ |
-| W-30 | `test_W30_*`; fragment logu `SECURITY ... login_failed user=... ip=...` | ✅ kod, ⬜ fragment logu z produkcji za ALB |
-| R-03 | `test_R03_*`; demo logowania z kodem TOTP | ✅ |
-| R-04 | `test_R04_*`; nagłówek `Content-Security-Policy` na produkcji | ✅ kod, ⬜ zrzut securityheaders.com |
-| R-11 | `test_R11_*` | ✅ |
-| R-12 | [`asvs.md`](asvs.md) | ✅ |
+Wymagane co najmniej 2. Planujemy więcej na zapas.
 
+| ID | Osoba | Jak pokazujemy | Status |
+|---|---|---|---|
+| R-01 | B | AWS WAF + własna reguła, demo zablokowanego ataku (zrzut z WAF sampled requests) | ⬜ |
+| R-02 | B | Cały Terraform w [`infra/`](../infra/), `terraform plan` bez zmian | ⬜ |
+| R-03 | A | `test_R03_*`; demo logowania z kodem TOTP | ✅ |
+| R-04 | A | `test_R04_*`; nagłówek `Content-Security-Policy` na produkcji → `img/R-04-securityheaders.png`; reguły ZAP 10038/10055 → FAIL | 🟨 kod ✅, zrzut z produkcji ⬜ |
+| R-05 | B | CloudWatch Logs + alarm na serię nieudanych logowań | ⬜ |
+| R-06 | C | Job `DAST (ZAP baseline)` w `ci.yml`; `deploy` ma `needs: ci` → czerwony ZAP = brak wdrożenia. Demo: PR psujący nagłówek (np. usunięcie `X_FRAME_OPTIONS`) → czerwony check | 🟨 |
+| R-07 | C | Job `Obraz (Trivy + non-root)`: log Trivy + „Kontener działa jako: app (uid=10001)” → `img/R-07-trivy.png` | 🟨 |
+| R-08 | C | Environment `production` z wymaganym recenzentem (opcjonalnie) | ⬜ |
+| R-09 | B | Secrets Manager + rola instancji zamiast `.env` | ⬜ |
+| R-11 | A | `test_R11_*`; demo timeoutu i ponownego podania hasła | ✅ |
+| R-12 | A | [`asvs.md`](asvs.md): samoocena ASVS L1 dla V6, V7, V8 | ✅ |
+
+## Próg 5,0
+
+| ID | Osoba | Jak pokazujemy | Status |
+|---|---|---|---|
+| P-01 | wszyscy | Raport zespołu partnerskiego w [`pentest/`](pentest/) | ⬜ |
+| P-02 | wszyscy | [`pentest-response.md`](pentest-response.md): każde znalezisko poprawione (link do PR) albo zaakceptowane | ⬜ |
+| P-03 | wszyscy | Nasz raport dla partnera w [`pentest/`](pentest/) | ⬜ |
