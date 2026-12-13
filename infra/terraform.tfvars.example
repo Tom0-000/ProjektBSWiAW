@@ -1,0 +1,4 @@
+# Skopiuj do terraform.tfvars (plik jest w .gitignore) i uzupełnij domenę.
+domain_name        = "twojadomena.click"
+create_hosted_zone = false   # domena kupiona w Route 53 => strefa już istnieje
+github_repo        = "Tom0-000/ProjektBSWiAW"

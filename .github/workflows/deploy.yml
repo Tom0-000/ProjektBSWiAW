@@ -1,15 +1,5 @@
 name: Deploy
 
-# [W-24] automatyczny deploy po merge do main.
-# Kolejność: pełne CI (testy, pip-audit, gitleaks, Trivy, ZAP) -> deploy.
-# Jeśli którykolwiek job CI jest czerwony, job "deploy" się nie uruchomi (R-06: bramka DAST).
-#
-# Dostęp do AWS:
-#   - docelowo GitHub OIDC -> rola IAM (brak jakichkolwiek kluczy; ARN roli w sekrecie
-#     AWS_DEPLOY_ROLE_ARN), rola z infra/github-oidc.tf,
-#   - awaryjnie (AWS Academy / Learner Lab, gdzie nie da się stworzyć roli OIDC):
-#     tymczasowe klucze w sekretach AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_SESSION_TOKEN.
-# Wdrożenie wykonuje się przez SSM Run Command na EC2 - bez SSH (W-31).
 on:
   push:
     branches: [main]
@@ -87,7 +77,8 @@ jobs:
             "git -c safe.directory=\($dir) fetch --quiet origin main",
             "git -c safe.directory=\($dir) checkout --quiet --detach \($sha)",
             "docker compose -f docker-compose.prod.yml up -d --build --remove-orphans",
-            "docker compose -f docker-compose.prod.yml exec -T app python manage.py migrate --noinput",
+            "set -a; . ./.env.migrator; set +a",
+	    "docker compose -f docker-compose.prod.yml exec -T -e POSTGRES_USER=\"$MIGRATOR_USER\" -e POSTGRES_PASSWORD=\"$MIGRATOR_PASSWORD\" app python manage.py migrate --noinput",
             "docker compose -f docker-compose.prod.yml exec -T app python manage.py audit_default_accounts",
             "docker image prune -f",
             "echo DEPLOYED \($sha)"
