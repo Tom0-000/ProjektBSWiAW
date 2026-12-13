@@ -4,6 +4,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
+# [R-07] poprawki bezpieczeństwa Debiana, które wyszły po zbudowaniu obrazu bazowego
+# (Trivy: glibc, openssl, zstd). Obraz bazowy aktualizuje się wolniej niż repozytorium security.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # [R-07] aplikacja działa jako zwykły użytkownik, nie root
 RUN useradd --create-home --uid 10001 app
 WORKDIR /app
