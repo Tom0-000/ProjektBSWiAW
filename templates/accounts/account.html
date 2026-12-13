@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Konto{% endblock %}
+{% block content %}
+<h1>Konto: {{ user.username }}</h1>
+
+<section class="card">
+  <h2>Hasło</h2>
+  <p><a href="{% url 'password_change' %}">Zmień hasło</a> (wymaga podania obecnego hasła).</p>
+</section>
+
+<section class="card">
+  <h2>Uwierzytelnianie dwuskładnikowe (TOTP)</h2>
+  {% if has_mfa %}
+    <p>MFA jest <strong>włączone</strong>.</p>
+    <p><a href="{% url 'mfa_disable' %}" class="danger">Wyłącz MFA</a></p>
+  {% else %}
+    <p>MFA jest wyłączone.</p>
+    <p><a href="{% url 'mfa_setup' %}">Włącz MFA</a></p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Adres e-mail</h2>
+  <p class="muted">Zmiana wymaga ponownego podania hasła.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Zapisz e-mail</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,2 +1,7 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Błąd 404</title></head>
-<body><h1>Błąd 404</h1><p><a href="/">Strona główna</a></p></body></html>
+{% extends "base.html" %}
+{% block title %}Błąd 404{% endblock %}
+{% block content %}
+<h1>Nie znaleziono (404)</h1>
+<p>Taka strona nie istnieje.</p>
+<p><a href="{% url 'post_list' %}">Strona główna</a></p>
+{% endblock %}

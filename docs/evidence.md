@@ -35,8 +35,8 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 | W-14 | A | `test_W14_*` | 🟨 |
 | W-15 | A | `test_W15_*` + demo | 🟨 |
 | W-16 | A/C | `img/W-16-securityheaders.png` + `scans/W-16-W-17-headers-git.txt`; ZAP (10020, 10021 = FAIL) | ⬜ |
-| W-17 | A/C | `scans/W-16-W-17-headers-git.txt`: `/.git/config` i `/.env` → 404, strona 404 bez stack trace; smoke test w *Deploy*; ZAP (10023, 90022 = FAIL) | ⬜ |
-| W-18 | A | Logowanie przez POST, sesja w ciasteczku; ZAP (10024 = FAIL) | ⬜ |
+| W-17 | A/C | `test_W17_*` (404/403 bez stack trace, `/.git/config` → 404, DEBUG wyłączony); `scans/W-16-W-17-headers-git.txt` z produkcji; smoke test w *Deploy*; ZAP (10023, 90022 = FAIL) | 🟨 kod ✅, zrzut z produkcji ⬜ |
+| W-18 | A | `test_W18_no_secrets_in_url`; logowanie przez POST, sesja w ciasteczku; ZAP (10024 = FAIL) | ✅ |
 | W-19 | B | Terraform `publicly_accessible=false` + SG; `scans/W-19-rds-niedostepna.txt` (nc z internetu → brak połączenia) | ⬜ |
 | W-20 | B | `\du` w psql: użytkownik aplikacji bez `SUPERUSER`/`CREATEDB`/`CREATEROLE` → `img/W-20-du.png` | ⬜ |
 | W-21 | C | Zakładka *Checks* w dowolnym PR: job „Testy (w tym testy bezpieczeństwa)” → `img/W-21-pr-checks.png` | 🟨 |
@@ -52,8 +52,8 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 | W-26 | C | [`codeql.yml`](../.github/workflows/codeql.yml) + Security → Code scanning → `img/W-26-codeql.png` | 🟨 |
 | W-27 | C | Job `SCA (pip-audit)` w CI + Dependabot alerts/PR-y → `img/W-27-dependabot.png` | 🟨 |
 | W-28 | C | Secret scanning + push protection (`img/W-26-28-code-security.png`) + job `gitleaks` | 🟨 |
-| W-29 | A | `test_W29_*` + demo blokady (django-axes) | ⬜ |
-| W-30 | A | Fragment logu: logowanie OK/NOK, 403, czas, użytkownik, prawdziwe IP zza ALB, bez haseł | ⬜ |
+| W-29 | A | `test_W29_*`; demo: 5 błędnych prób → odpowiedź 429 (django-axes) | ✅ |
+| W-30 | A | `test_W30_*`; fragment logu `SECURITY ... login_failed user=... ip=...` (prawdziwe IP zza ALB, bez haseł) | 🟨 kod ✅, fragment logu z produkcji ⬜ |
 | W-31 | B/C | Zrzut SG; `scans/W-31-nmap-top1000.txt` i `scans/W-31-nmap-wybrane.txt` (otwarte tylko 80/443, 22 zamknięty/filtrowany) | ⬜ |
 | W-32 | C | `scans/` z workflow „Skany produkcji”: nmap, sslscan, ZAP baseline (`W-32-zap-baseline.html`) + ZAP przy każdym PR | 🟨 |
 
@@ -65,15 +65,15 @@ Wymagane co najmniej 2. Planujemy więcej na zapas.
 |---|---|---|---|
 | R-01 | B | AWS WAF + własna reguła, demo zablokowanego ataku (zrzut z WAF sampled requests) | ⬜ |
 | R-02 | B | Cały Terraform w [`infra/`](../infra/), `terraform plan` bez zmian | ⬜ |
-| R-03 | A | Demo logowania z kodem TOTP | ⬜ |
-| R-04 | A | Nagłówek CSP bez `unsafe-inline`; po wdrożeniu reguły ZAP 10038/10055 → FAIL | ⬜ |
+| R-03 | A | `test_R03_*`; demo logowania z kodem TOTP | ✅ |
+| R-04 | A | `test_R04_*`; nagłówek `Content-Security-Policy` na produkcji → `img/R-04-securityheaders.png`; reguły ZAP 10038/10055 → FAIL | 🟨 kod ✅, zrzut z produkcji ⬜ |
 | R-05 | B | CloudWatch Logs + alarm na serię nieudanych logowań | ⬜ |
 | R-06 | C | Job `DAST (ZAP baseline)` w `ci.yml`; `deploy` ma `needs: ci` → czerwony ZAP = brak wdrożenia. Demo: PR psujący nagłówek (np. usunięcie `X_FRAME_OPTIONS`) → czerwony check | 🟨 |
 | R-07 | C | Job `Obraz (Trivy + non-root)`: log Trivy + „Kontener działa jako: app (uid=10001)” → `img/R-07-trivy.png` | 🟨 |
 | R-08 | C | Environment `production` z wymaganym recenzentem (opcjonalnie) | ⬜ |
 | R-09 | B | Secrets Manager + rola instancji zamiast `.env` | ⬜ |
-| R-11 | A | Test + demo timeoutu i ponownego hasła | ⬜ |
-| R-12 | A | [`asvs.md`](asvs.md): samoocena ASVS L1 dla V6, V7, V8 | ⬜ |
+| R-11 | A | `test_R11_*`; demo timeoutu i ponownego podania hasła | ✅ |
+| R-12 | A | [`asvs.md`](asvs.md): samoocena ASVS L1 dla V6, V7, V8 | ✅ |
 
 ## Próg 5,0
 
