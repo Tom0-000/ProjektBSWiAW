@@ -1,22 +1,36 @@
 name: CI
 
+# Uruchamia się przy każdym Pull Requeście (W-21) oraz jako pierwszy etap
+# workflow "Deploy" po merge do main (workflow_call) - wtedy jest bramką:
+# bez zielonego CI (testy, SCA, Trivy, ZAP) nie ma wdrożenia (R-06, W-24).
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
+  workflow_dispatch:
 
 # [CICD-SEC-5] minimalne uprawnienia tokenu GITHUB_TOKEN
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# [CICD-SEC-3/8] akcje firm trzecich przypięte do pełnego SHA commita, a nie do tagu.
+# Tag można przepiąć na złośliwy kod (tak było z aquasecurity/trivy-action w 03.2026).
+# Dependabot (github-actions) aktualizuje SHA razem z komentarzem wersji.
+
 jobs:
   tests:
     name: Testy (w tym testy bezpieczeństwa)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
           cache: pip
@@ -36,14 +50,131 @@ jobs:
       - name: Testy
         run: pytest
 
+  sca:
+    # [W-27] SCA: znane podatności w zależnościach Pythona (baza PyPI/OSV).
+    # Niezerowy kod wyjścia = czerwony PR = nie da się zmergować.
+    name: SCA (pip-audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: pip-audit
+        run: |
+          pip install "pip-audit==2.10.1"
+          pip-audit --strict --desc on -r requirements.txt -r requirements-dev.txt
+
   gitleaks:
+    # [W-12, W-28] skan sekretów w całej historii gita (uzupełnia GitHub secret scanning).
     name: Skan sekretów (gitleaks, cała historia)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: gitleaks
         run: |
-          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
-            git /repo --redact --verbose
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --config /repo/.gitleaks.toml --redact --verbose
+
+  container:
+    # [R-07] skan obrazu Trivy + sprawdzenie, że aplikacja NIE działa jako root.
+    name: Obraz (Trivy + non-root)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Budowa obrazu
+        run: docker build --pull -t app:ci .
+
+      - name: Kontener nie działa jako root
+        run: |
+          uid=$(docker run --rm --entrypoint id app:ci -u)
+          user=$(docker run --rm --entrypoint id app:ci -un)
+          echo "Kontener działa jako: ${user} (uid=${uid})"
+          if [ "$uid" = "0" ]; then
+            echo "::error::Kontener działa jako root (R-07)"
+            exit 1
+          fi
+
+      - name: Trivy - podatności w obrazie (HIGH/CRITICAL blokują)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: app:ci
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          trivyignores: .trivyignore
+
+  zap:
+    # [R-06, W-32] DAST: ZAP baseline na aplikacji uruchomionej w CI z DEBUG=False.
+    # Reguły oznaczone FAIL w .zap/rules.tsv blokują PR i wdrożenie.
+    name: DAST (ZAP baseline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Uruchomienie aplikacji (jak na produkcji, ale po HTTP)
+        run: |
+          DB_PASS=$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')
+          KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')
+          echo "::add-mask::$DB_PASS"
+          echo "::add-mask::$KEY"
+          docker build --pull -t app:ci .
+          docker network create ci
+          docker run -d --name db --network ci \
+            -e POSTGRES_DB=app -e POSTGRES_USER=app -e POSTGRES_PASSWORD="$DB_PASS" \
+            postgres:17-alpine
+          for i in $(seq 1 30); do
+            docker exec db pg_isready -U app -d app >/dev/null 2>&1 && break
+            sleep 2
+          done
+          docker run -d --name app --network ci -p 127.0.0.1:8000:8000 \
+            -e DJANGO_SECRET_KEY="$KEY" \
+            -e DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1 \
+            -e POSTGRES_HOST=db -e POSTGRES_DB=app -e POSTGRES_USER=app \
+            -e POSTGRES_PASSWORD="$DB_PASS" \
+            app:ci sh -c "python manage.py migrate --noinput && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/healthz >/dev/null 2>&1 && break
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/healthz
+
+      - name: ZAP baseline
+        run: |
+          mkdir -p zap && chmod 777 zap
+          cp .zap/rules.tsv zap/rules.tsv
+          # -I: same ostrzeżenia (WARN) nie przerywają, przerywają reguły FAIL z rules.tsv
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+            -t http://localhost:8000 -c rules.tsv -I -j \
+            -r zap-report.html -J zap-report.json -w zap-report.md
+
+      - name: Raport ZAP do podsumowania joba
+        if: always()
+        run: |
+          [ -f zap/zap-report.md ] && cat zap/zap-report.md >> "$GITHUB_STEP_SUMMARY" || true
+          docker logs app > zap/app.log 2>&1 || true
+
+      - name: Raport ZAP jako artefakt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zap-ci-report
+          path: zap/
+          retention-days: 30

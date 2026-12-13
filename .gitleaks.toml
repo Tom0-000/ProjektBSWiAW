@@ -1,0 +1,12 @@
+# Konfiguracja gitleaks (W-12, W-28): domyślne reguły + jeden wąski wyjątek.
+title = "ProjektBSWiAW"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Hasło testowe dla pytest w tests/conftest.py. Nie jest prawdziwym sekretem: służy tylko do tworzenia kont w testowej bazie."
+condition = "AND"
+paths = ['''^tests/conftest\.py$''']
+regexTarget = "line"
+regexes = ['''Zielony-Rower-42''']
