@@ -1,0 +1,94 @@
+name: Skany produkcji
+
+# [W-32] nmap, sslscan i ZAP baseline na działającej produkcji + dowody W-11, W-16,
+# W-17, W-19. Uruchamiane ręcznie (Actions -> Skany produkcji -> Run workflow)
+# i raz w tygodniu. Wyniki: artefakt "scan-results" -> kopiujemy do docs/scans/.
+#
+# Skanujemy wyłącznie WŁASNĄ domenę (vars.DOMAIN). Nie wpisujcie tu cudzych adresów.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: nmap + sslscan + ZAP baseline (produkcja)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DOMAIN: ${{ vars.DOMAIN }}
+      RDS_ENDPOINT: ${{ vars.RDS_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Narzędzia
+        run: |
+          [ -n "$DOMAIN" ] || { echo "::error::Brak vars.DOMAIN"; exit 1; }
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nmap sslscan netcat-openbsd >/dev/null
+          mkdir -p out && chmod 777 out
+
+      - name: "W-11: HTTPS, przekierowanie HTTP->HTTPS, sslscan"
+        run: |
+          {
+            echo "### curl -sI http://$DOMAIN/"
+            curl -sI "http://$DOMAIN/"
+            echo "### sslscan $DOMAIN"
+            sslscan --no-colour "$DOMAIN"
+          } | tee out/W-11-https-sslscan.txt
+
+      - name: "W-16 / W-17 / W-18: nagłówki, .git, strony błędów"
+        run: |
+          {
+            echo "### curl -sI https://$DOMAIN/"
+            curl -sI "https://$DOMAIN/"
+            echo "### https://$DOMAIN/.git/config"
+            curl -s -o /dev/null -w 'HTTP %{http_code}\n' "https://$DOMAIN/.git/config"
+            echo "### https://$DOMAIN/.env"
+            curl -s -o /dev/null -w 'HTTP %{http_code}\n' "https://$DOMAIN/.env"
+            echo "### strona 404 (bez stack trace?)"
+            curl -s "https://$DOMAIN/nie-istnieje-$RANDOM" | head -c 1500
+            echo
+          } | tee out/W-16-W-17-headers-git.txt
+
+      - name: "W-31: nmap (dostępne z internetu tylko 80/443)"
+        run: |
+          sudo nmap -Pn -sS -sV --top-ports 1000 -T4 -oN out/W-31-nmap-top1000.txt "$DOMAIN"
+          sudo nmap -Pn -sS -p 22,3306,5432,8000,8080 -oN out/W-31-nmap-wybrane.txt "$DOMAIN"
+
+      - name: "W-19: baza niedostępna z internetu"
+        if: env.RDS_ENDPOINT != ''
+        run: |
+          {
+            echo "### nc -vz -w 5 $RDS_ENDPOINT 5432 (oczekiwany timeout/brak połączenia)"
+            if nc -vz -w 5 "$RDS_ENDPOINT" 5432 2>&1; then
+              echo "UWAGA: port 5432 odpowiada z internetu!"; exit 1
+            else
+              echo "OK: brak połączenia z bazą z internetu"
+            fi
+          } | tee out/W-19-rds-niedostepna.txt
+
+      - name: "W-32: ZAP baseline (produkcja)"
+        run: |
+          cp .zap/rules.tsv out/rules.tsv
+          docker run --rm -v "$PWD/out:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t "https://$DOMAIN" -c rules.tsv -I -j \
+            -r W-32-zap-baseline.html -J W-32-zap-baseline.json -w W-32-zap-baseline.md
+          rm -f out/rules.tsv
+
+      - name: Podsumowanie
+        if: always()
+        run: |
+          [ -f out/W-32-zap-baseline.md ] && cat out/W-32-zap-baseline.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scan-results
+          path: out/
+          retention-days: 90
