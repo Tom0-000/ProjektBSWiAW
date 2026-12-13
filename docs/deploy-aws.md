@@ -24,11 +24,12 @@ i kroków niezależna od tego, czy robicie je w Terraformie, czy w konsoli.
 # na EC2 (przez SSM Session Manager)
 sudo dnf install -y docker git && sudo systemctl enable --now docker
 # docker compose plugin: https://docs.docker.com/compose/install/linux/
-git clone https://github.com/<org>/<repo>.git app && cd app
-cp .env.example .env && nano .env   # DOMAIN, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS=https://<domena>, POSTGRES_HOST=<endpoint RDS>
-docker compose -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.prod.yml exec app python manage.py migrate
-docker compose -f docker-compose.prod.yml exec app python manage.py audit_default_accounts
+# katalog /opt/app = domyślne APP_DIR, którego używa automatyczny deploy (docs/cicd.md)
+sudo git clone https://github.com/<org>/<repo>.git /opt/app && cd /opt/app
+sudo cp .env.example .env && sudo chmod 600 .env && sudo nano .env   # DOMAIN, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS=https://<domena>, POSTGRES_HOST=<endpoint RDS>
+sudo docker compose -f docker-compose.prod.yml up -d --build
+sudo docker compose -f docker-compose.prod.yml exec app python manage.py migrate
+sudo docker compose -f docker-compose.prod.yml exec app python manage.py audit_default_accounts
 ```
 
 ## Użytkownik bazy z minimalnymi uprawnieniami (W-20, na 3,5)
