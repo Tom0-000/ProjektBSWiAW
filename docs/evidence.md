@@ -39,3 +39,17 @@ Status: ⬜ do zrobienia · 🟨 w toku · ✅ gotowe
 ## Próg 4,0 i wyżej
 
 Uzupełniamy według [`plan.md`](plan.md).
+
+## Dowody po stronie aplikacji (Osoba A)
+
+| ID | Dowód | Status |
+|---|---|---|
+| W-17 | `test_W17_*` (404/403 bez stack trace, `/.git/config` → 404, DEBUG wyłączony) | ✅ kod, ⬜ zrzut z produkcji |
+| W-18 | `test_W18_no_secrets_in_url` | ✅ |
+| W-29 | `test_W29_*`; demo: 5 błędnych prób → odpowiedź 429 | ✅ |
+| W-30 | `test_W30_*`; fragment logu `SECURITY ... login_failed user=... ip=...` | ✅ kod, ⬜ fragment logu z produkcji za ALB |
+| R-03 | `test_R03_*`; demo logowania z kodem TOTP | ✅ |
+| R-04 | `test_R04_*`; nagłówek `Content-Security-Policy` na produkcji | ✅ kod, ⬜ zrzut securityheaders.com |
+| R-11 | `test_R11_*` | ✅ |
+| R-12 | [`asvs.md`](asvs.md) | ✅ |
+

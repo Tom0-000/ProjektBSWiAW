@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Konto zablokowane{% endblock %}
+{% block content %}
+<h1>Zbyt wiele nieudanych prób logowania</h1>
+<p>Logowanie zostało tymczasowo zablokowane. Spróbuj ponownie za 15 minut.</p>
+<p><a href="{% url 'post_list' %}">Strona główna</a></p>
+{% endblock %}
