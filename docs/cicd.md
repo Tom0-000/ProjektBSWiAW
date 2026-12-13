@@ -48,8 +48,7 @@ flowchart LR
   zatrzymuje wdrożenie (to jest bramka DAST z R-06).
 - **ZAP:** reguły z [`.zap/rules.tsv`](../.zap/rules.tsv) oznaczone `FAIL` przerywają pipeline
   (ciasteczka bez Secure/HttpOnly/SameSite, brak X-Frame-Options i nosniff, wycieki błędów,
-  dane wrażliwe w URL). `WARN` tylko raportuje. Po wdrożeniu CSP przez osobę A (R-04)
-  reguły 10038 i 10055 zmieniamy na `FAIL`.
+  dane wrażliwe w URL, brak lub słabe CSP z R-04). `WARN` tylko raportuje.
 - **Trivy:** podatności `HIGH`/`CRITICAL`, dla których istnieje poprawka, blokują.
   Dodatkowo job sprawdza, że `id -u` w kontenerze ≠ 0.
 
