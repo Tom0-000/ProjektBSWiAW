@@ -54,6 +54,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Musi być pierwszy: health check ALB przychodzi z prywatnym IP w nagłówku Host,
+    # którego nie ma (i nie powinno być) w ALLOWED_HOSTS.
+    "config.middleware.HealthCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     # [W-30] prawdziwe IP klienta (z zaufanego proxy) - musi być przed axes i logowaniem
@@ -102,7 +105,14 @@ if os.environ.get("POSTGRES_HOST"):
             "NAME": os.environ.get("POSTGRES_DB", "app"),
             "USER": os.environ.get("POSTGRES_USER", "app"),
             "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
-            "OPTIONS": {"sslmode": os.environ.get("POSTGRES_SSLMODE", "prefer")},
+            "OPTIONS": {
+                "sslmode": os.environ.get("POSTGRES_SSLMODE", "prefer"),
+                **(
+                    {"sslrootcert": os.environ["POSTGRES_SSLROOTCERT"]}
+                    if os.environ.get("POSTGRES_SSLROOTCERT")
+                    else {}
+                ),
+            },
             "CONN_MAX_AGE": 60,
         }
     }
