@@ -21,7 +21,7 @@ urlpatterns = [
     # [W-15] zmiana hasła wymaga podania obecnego hasła.
     path(
         "password_change/",
-        auth_views.PasswordChangeView.as_view(),
+        views.PasswordChange.as_view(),
         name="password_change",
     ),
     path(

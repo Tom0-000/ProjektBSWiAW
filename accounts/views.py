@@ -5,6 +5,7 @@ import logging
 import qrcode
 import qrcode.image.svg
 from django.contrib import messages
+from django.contrib.auth import views as auth_views
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
@@ -88,3 +89,15 @@ def mfa_disable(request):
         messages.success(request, "MFA wyłączone.")
         return redirect("account")
     return render(request, "accounts/mfa_disable.html", {"form": form})
+
+class PasswordChange(auth_views.PasswordChangeView):
+    #Jak wbudowany widok, ale zapisuje zmianę hasła w logu (W-30)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        security_log.info(
+            "password_changed user=%s ip=%s",
+            self.request.user.get_username(),
+            client_ip(self.request),
+        )
+        return response
