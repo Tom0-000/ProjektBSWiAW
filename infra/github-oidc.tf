@@ -9,7 +9,12 @@
 # Nie działa w AWS Academy / Learner Lab (brak uprawnień do IAM) - wtedy patrz docs/cicd.md.
 
 variable "github_repo" {
-  description = "Repozytorium w formacie owner/nazwa, np. jan-kowalski/ProjektBSWiAW"
+  description = "Repozytorium w formacie owner/nazwa (informacyjnie; warunek zaufania używa github_repo_with_ids)"
+  type        = string
+}
+
+variable "github_repo_with_ids" {
+  description = "Repo z ID, tak jak GitHub podaje je w tokenie OIDC (pole userName w CloudTrail), np. Tom0-000@365646970/ProjektBSWiAW@1485990309"
   type        = string
 }
 
@@ -35,10 +40,13 @@ data "aws_iam_policy_document" "github_trust" {
       values   = ["sts.amazonaws.com"]
     }
     # Tylko joby z environment: production w naszym repo (nie PR-y, nie forki).
+    # GitHub wysyła w "sub" nazwy RAZEM z niezmiennymi ID właściciela i repo
+    # (repo:Wlasciciel@ID/Repo@ID:...). Dzięki ID rola nie zaufa repo o tej samej nazwie,
+    # gdyby ktoś je kiedyś usunął i założył od nowa (ktoś obcy pod tą samą nazwą).
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:environment:production"]
+      values   = ["repo:${var.github_repo_with_ids}:environment:production"]
     }
   }
 }
