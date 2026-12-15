@@ -86,7 +86,7 @@ jobs:
             "cd \($dir)",
             "git -c safe.directory=\($dir) fetch --quiet origin main",
             "git -c safe.directory=\($dir) checkout --quiet --detach \($sha)",
-	    "bash deploy/render_env.sh",
+            "bash deploy/render_env.sh",
             "docker compose -f docker-compose.prod.yml up -d --build --remove-orphans",
             "set -a; . ./.env.migrator; set +a",
             "docker compose -f docker-compose.prod.yml exec -T -e POSTGRES_USER=\"$MIGRATOR_USER\" -e POSTGRES_PASSWORD=\"$MIGRATOR_PASSWORD\" app python manage.py migrate --noinput",
