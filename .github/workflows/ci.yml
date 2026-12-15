@@ -36,7 +36,26 @@ jobs:
           cache: pip
 
       - name: Instalacja zależności
-        run: pip install -r requirements.txt -r requirements-dev.txt
+        run: pip install -r requirements.txt -r requirements-dev.txt pyyaml
+
+      - name: Składnia workflowów (tab we wcięciu = workflow się nie uruchomi)
+        run: |
+          python - <<'PY'
+          import glob, sys, yaml
+          bad = 0
+          for f in sorted(glob.glob(".github/workflows/*.yml")):
+              text = open(f, encoding="utf-8").read()
+              for n, line in enumerate(text.splitlines(), 1):
+                  if line.startswith("\t") or line.lstrip(" ").startswith("\t"):
+                      print(f"::error file={f},line={n}::Tabulator we wcięciu YAML")
+                      bad += 1
+              try:
+                  yaml.safe_load(text)
+              except yaml.YAMLError as e:
+                  print(f"::error file={f}::Błąd składni YAML: {e}")
+                  bad += 1
+          sys.exit(1 if bad else 0)
+          PY
 
       - name: Klucz tylko dla CI (losowy, nie jest sekretem)
         run: echo "DJANGO_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"

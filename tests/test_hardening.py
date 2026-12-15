@@ -119,6 +119,20 @@ def test_W30_log_forging_prevented(client, seclog):
     assert "\nSECURITY login_success user=admin" not in seclog.text
 
 
+def test_W30_path_in_access_denied_log_is_sanitized(rf, seclog):
+    from django.contrib.auth.models import AnonymousUser
+    from django.http import HttpResponse
+
+    from accounts.middleware import SecurityEventsMiddleware
+
+    request = rf.get("/x")
+    request.path = "/a\nSECURITY login_success user=admin"  # nowa linia w ścieżce, np. z %0A
+    request.user = AnonymousUser()
+    SecurityEventsMiddleware(lambda r: HttpResponse(status=403))(request)
+    assert "access_denied status=403" in seclog.text
+    assert "\nSECURITY login_success user=admin" not in seclog.text
+
+
 # --- R-04: CSP ------------------------------------------------------------------------
 
 def test_R04_csp_without_unsafe_inline(client):

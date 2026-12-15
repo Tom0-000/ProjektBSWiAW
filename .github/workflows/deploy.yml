@@ -51,7 +51,7 @@ jobs:
         run: |
           for v in AWS_REGION INSTANCE_ID DOMAIN; do
             if [ -z "${!v}" ]; then
-              echo "::error::Brak zmiennej $v (Settings -> Environments -> production -> Variables)"
+              echo "::error::Brak zmiennej $v (Settings -> Secrets and variables -> Actions -> Variables, jako repository variable)"
               exit 1
             fi
           done
@@ -86,8 +86,10 @@ jobs:
             "cd \($dir)",
             "git -c safe.directory=\($dir) fetch --quiet origin main",
             "git -c safe.directory=\($dir) checkout --quiet --detach \($sha)",
+            "bash deploy/render_env.sh",
             "docker compose -f docker-compose.prod.yml up -d --build --remove-orphans",
-            "docker compose -f docker-compose.prod.yml exec -T app python manage.py migrate --noinput",
+            "set -a; . ./.env.migrator; set +a",
+            "docker compose -f docker-compose.prod.yml exec -T -e POSTGRES_USER=\"$MIGRATOR_USER\" -e POSTGRES_PASSWORD=\"$MIGRATOR_PASSWORD\" app python manage.py migrate --noinput",
             "docker compose -f docker-compose.prod.yml exec -T app python manage.py audit_default_accounts",
             "docker image prune -f",
             "echo DEPLOYED \($sha)"
@@ -134,3 +136,4 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' "https://${DOMAIN}/.git/config")
           echo "/.git/config -> kod $code (oczekiwane 404)"
           [ "$code" = "404" ] || { echo "::error::/.git/config jest dostępny"; exit 1; }
+

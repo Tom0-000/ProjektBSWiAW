@@ -7,8 +7,10 @@ CIS AWS).
 - **Stack:** Python 3.13, Django 5.2 LTS, PostgreSQL (Amazon RDS), gunicorn, Caddy, Docker
 - **Chmura:** AWS (EC2 + RDS; docelowo ALB, WAF)
 - **Dokumentacja:** [`docs/`](docs/), czyli [architektura](docs/architecture.md),
-  [decyzje bezpieczeństwa](docs/security-decisions.md), [dowody](docs/evidence.md),
-  [plan prac](docs/plan.md), [podział pracy](docs/team.md), [użycie AI](docs/ai-usage.md)
+  [decyzje bezpieczeństwa](docs/security-decisions.md), [CI/CD](docs/cicd.md),
+  [dowody](docs/evidence.md), [plan prac](docs/plan.md), [podział pracy](docs/team.md),
+  [użycie AI](docs/ai-usage.md), [ustawienia GitHub](docs/github-settings.md),
+  [pentest](docs/pentest/README.md)
 
 ## Uruchomienie lokalne
 
@@ -47,4 +49,5 @@ Każdy z nich jest dowodem na zaliczenie i uruchamia się w CI przy każdym PR.
 
 ## Wdrożenie
 
-Zobacz [`docs/deploy-aws.md`](docs/deploy-aws.md).
+Pierwsze ręczne wdrożenie: [`docs/deploy-aws.md`](docs/deploy-aws.md).
+Kolejne idą automatycznie po merge do `main` ([`docs/cicd.md`](docs/cicd.md)).

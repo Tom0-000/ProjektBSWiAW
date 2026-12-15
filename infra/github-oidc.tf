@@ -1,6 +1,6 @@
 # [W-24] GitHub Actions -> AWS bez kluczy dostępowych (OIDC).
 # Autor: osoba C (CI/CD). Do włączenia w Terraform osoby B: wymaga providera "aws"
-# i ID instancji EC2 (zmienna var.app_instance_id albo bezpośrednio aws_instance.app.id).
+# i ID instancji EC2: podpięte bezpośrednio jako aws_instance.app.id z compute.tf.
 #
 # Rola może zrobić TYLKO jedno: wysłać polecenie SSM "AWS-RunShellScript" do instancji
 # aplikacji i odczytać jego wynik. Ufa wyłącznie workflowom z naszego repo uruchomionym
@@ -9,12 +9,12 @@
 # Nie działa w AWS Academy / Learner Lab (brak uprawnień do IAM) - wtedy patrz docs/cicd.md.
 
 variable "github_repo" {
-  description = "Repozytorium w formacie owner/nazwa, np. jan-kowalski/ProjektBSWiAW"
+  description = "Repozytorium w formacie owner/nazwa (informacyjnie; warunek zaufania używa github_repo_with_ids)"
   type        = string
 }
 
-variable "app_instance_id" {
-  description = "ID instancji EC2 z aplikacją (np. aws_instance.app.id)"
+variable "github_repo_with_ids" {
+  description = "Repo z ID, tak jak GitHub podaje je w tokenie OIDC (pole userName w CloudTrail), np. Tom0-000@365646970/ProjektBSWiAW@1485990309"
   type        = string
 }
 
@@ -22,8 +22,9 @@ data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 resource "aws_iam_openid_connect_provider" "github" {
-  url            = "https://token.actions.githubusercontent.com"
-  client_id_list = ["sts.amazonaws.com"]
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
 }
 
 data "aws_iam_policy_document" "github_trust" {
@@ -39,10 +40,13 @@ data "aws_iam_policy_document" "github_trust" {
       values   = ["sts.amazonaws.com"]
     }
     # Tylko joby z environment: production w naszym repo (nie PR-y, nie forki).
+    # GitHub wysyła w "sub" nazwy RAZEM z niezmiennymi ID właściciela i repo
+    # (repo:Wlasciciel@ID/Repo@ID:...). Dzięki ID rola nie zaufa repo o tej samej nazwie,
+    # gdyby ktoś je kiedyś usunął i założył od nowa (ktoś obcy pod tą samą nazwą).
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:environment:production"]
+      values   = ["repo:${var.github_repo_with_ids}:environment:production"]
     }
   }
 }
@@ -58,7 +62,7 @@ data "aws_iam_policy_document" "github_deploy" {
     sid     = "SendDeployCommandToAppInstanceOnly"
     actions = ["ssm:SendCommand"]
     resources = [
-      "arn:aws:ec2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:instance/${var.app_instance_id}",
+      "arn:aws:ec2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:instance/${aws_instance.app.id}",
       "arn:aws:ssm:${data.aws_region.current.name}::document/AWS-RunShellScript",
     ]
   }

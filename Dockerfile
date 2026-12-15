@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -13,6 +14,9 @@ RUN apt-get update \
 # [R-07] aplikacja działa jako zwykły użytkownik, nie root
 RUN useradd --create-home --uid 10001 app
 WORKDIR /app
+
+# [W-23] certyfikaty CA Amazon RDS do weryfikacji TLS połączenia z bazą (sslmode=verify-full)
+ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/certs/rds-global-bundle.pem
 
 COPY requirements.txt .
 RUN pip install -r requirements.txt
