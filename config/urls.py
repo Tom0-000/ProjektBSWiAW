@@ -5,7 +5,7 @@ from django.views.decorators.http import require_GET
 
 @require_GET
 def healthz(request):
-    """Prosty endpoint dla health checków load balancera (W-22)."""
+    """Zapasowy endpoint /healthz. Zwykłe GET obsługuje już HealthCheckMiddleware (config/middleware.py), który stoi pierwszy w MIDDLEWARE."""
     return HttpResponse("ok", content_type="text/plain")
 
 

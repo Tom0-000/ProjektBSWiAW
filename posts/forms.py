@@ -1,4 +1,4 @@
-"""[W-10] Walidacja po stronie serwera: wymagane pola, limity długości, brak samych spacji."""
+# [W-10] Walidacja po stronie serwera: wymagane pola, limity długości, brak samych spacji.
 
 from django import forms
 

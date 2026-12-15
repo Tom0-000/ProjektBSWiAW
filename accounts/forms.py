@@ -7,7 +7,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 
 class RegisterForm(UserCreationForm):
-    """Rejestracja: walidatory haseł z AUTH_PASSWORD_VALIDATORS (W-14), hash Argon2id (W-02)."""
+    # Rejestracja: walidatory haseł z AUTH_PASSWORD_VALIDATORS (W-14), hash Argon2id (W-02)
 
     class Meta(UserCreationForm.Meta):
         model = get_user_model()
@@ -15,11 +15,7 @@ class RegisterForm(UserCreationForm):
 
 
 class LoginForm(AuthenticationForm):
-    """
-    Logowanie z opcjonalnym kodem TOTP [R-03]. Pole kodu jest wymagane, jeśli konto
-    ma potwierdzone urządzenie TOTP. Błędny kod liczy się jako nieudane logowanie
-    (django-axes, W-29) i trafia do logu bezpieczeństwa (W-30).
-    """
+    # Logowanie z opcjonalnym kodem TOTP [R-03]. Pole kodu jest wymagane jeśli konto ma potwierdzone urządzenie TOTP. Błędny kod liczy się jako nieudane logowanie (django-axes, W-29) i trafia do logu bezpieczeństwa (W-30).
 
     otp_token = forms.CharField(
         label="Kod z aplikacji uwierzytelniającej (tylko jeśli włączone MFA)",
@@ -50,7 +46,7 @@ class LoginForm(AuthenticationForm):
 
 
 class CurrentPasswordMixin(forms.Form):
-    """[R-11] operacje na koncie wymagają ponownego podania hasła."""
+    # [R-11] operacje na koncie wymagają ponownego podania hasła.
 
     current_password = forms.CharField(
         label="Obecne hasło", widget=forms.PasswordInput(attrs={"autocomplete": "current-password"})

@@ -6,4 +6,4 @@ class AccountsConfig(AppConfig):
     name = "accounts"
 
     def ready(self):
-        from . import signals  # noqa: F401  (rejestracja odbiorników sygna³ów)
+        from . import signals  # noqa: F401 ustawienie receivera (inne pliki tego nie uruchamiajÄ…)
