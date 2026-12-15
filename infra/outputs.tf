@@ -24,3 +24,17 @@ output "name_servers" {
   description = "Tylko gdy create_hosted_zone = true: wpisz te NS u rejestratora domeny"
   value       = var.create_hosted_zone ? aws_route53_zone.new[0].name_servers : []
 }
+
+output "waf_web_acl_name" {
+  value = aws_wafv2_web_acl.main.name
+}
+
+output "app_log_group" {
+  description = "Logi aplikacji w CloudWatch (R-05)"
+  value       = aws_cloudwatch_log_group.app.name
+}
+
+output "app_env_secret_name" {
+  description = "Sekret z konfiguracją aplikacji (R-09)"
+  value       = aws_secretsmanager_secret.app_env.name
+}

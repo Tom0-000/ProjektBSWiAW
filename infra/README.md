@@ -15,6 +15,9 @@ Internet -> ALB (HTTPS, certyfikat ACM; HTTP 301 -> HTTPS)
 | `alb.tf` | Load balancer, health check `/healthz`, TLS 1.2/1.3 | W-11, W-22 |
 | `dns_tls.tf` | Certyfikat ACM, rekordy domeny | W-11 |
 | `github-oidc.tf` | Rola dla GitHub Actions bez kluczy (autor: osoba C) | W-24 |
+| `waf.tf` | AWS WAF na ALB: reguły AWS (common, SQLi) + 2 własne (ścieżki skanerów, limit logowań) | R-01 |
+| `logging.tf` | Logi aplikacji w CloudWatch, metryka nieudanych logowań, alarm e-mail | R-05 |
+| `secrets.tf` | Sekret z konfiguracją aplikacji, odczyt przez rolę EC2 | R-09 |
 
 Stan Terraform (`*.tfstate`) zostaje **tylko na komputerze osoby B** i nie trafia do repo (`.gitignore`).
 
@@ -89,6 +92,35 @@ GitHub → repo → **Settings → Environments → production** (utwórz, jeśl
 Od teraz każdy merge do `main` po zielonym CI wdraża się sam (zakładka Actions → *Deploy*).
 Migracje idą kontem `migrator` (z `/opt/app/.env.migrator`), aplikacja działa kontem `app`.
 
+## Krok 6: WAF, centralne logi i Secrets Manager (R-01, R-05, R-09)
+
+1. W `terraform.tfvars` dopisz `alert_email = "twoj@email"`.
+2. `terraform apply`. Plan ma tylko **dodawać** zasoby (WAF, grupa logów, alarm, SNS), bez `destroy`.
+3. Kliknij **Confirm subscription** w mailu od *AWS Notifications*, inaczej alarm nie wyśle maila.
+4. Dopiero potem zmerguj PR ze zmienionym `docker-compose.prod.yml` (sterownik `awslogs`).
+   Kolejność jest ważna: bez grupy logów i uprawnień z kroku 2 kontener nie wystartuje.
+
+**Demo R-01** (403 z WAF, żądanie nie dociera do Django):
+```powershell
+curl.exe -i https://<domena>/.env
+curl.exe -i "https://<domena>/?q=1%27%20OR%20%271%27=%271"
+```
+Konsola: **WAF & Shield → Web ACLs** (region Frankfurt) → `secure-forum-waf` → *Sampled requests*.
+
+**Demo R-05:** 5 nieudanych logowań w ciągu 5 minut (różne loginy, bo axes blokuje parę IP+login)
+→ po kilku minutach alarm `secure-forum-many-failed-logins` w stanie *In alarm* i mail.
+Logi: **CloudWatch → Log groups → /secure-forum/app** (filtr `login_failed`).
+
+**R-09: przeniesienie haseł do Secrets Manager** (jednorazowo na serwerze, po merge PR):
+```bash
+sudo -i
+cd /opt/app
+bash deploy/migrate_env_to_secrets.sh
+ls -l .env .env.migrator     # dowiązania do /run/secure-forum (RAM), nie pliki na dysku
+```
+Od tej pory każde wdrożenie najpierw uruchamia `deploy/render_env.sh`, który pobiera konfigurację
+z Secrets Manager przez rolę IAM serwera i zapisuje ją tylko w pamięci RAM.
+
 ## Dowody do `docs/evidence.md`
 
 | Wymaganie | Komenda / zrzut |
@@ -103,6 +135,9 @@ Migracje idą kontem `migrator` (z `/opt/app/.env.migrator`), aplikacja działa 
 | W-24 | zakładka Actions → udany *Deploy* |
 | W-31 | zrzut security groups (brak 22, EC2 tylko z ALB) |
 | W-32 | `nmap -Pn <domena>` → tylko 80 i 443 |
+| R-01 | `curl.exe -i https://<domena>/.env` → 403 + zrzut *Sampled requests* w WAF |
+| R-05 | zrzut grupy logów z wpisami `login_failed` + alarm *In alarm* + mail |
+| R-09 | Secrets Manager: sekret `secure-forum/app-env` + polityka roli EC2; na serwerze `ls -l /opt/app/.env` → dowiązanie do `/run` |
 
 ## Sprzątanie po obronie
 

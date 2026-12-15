@@ -2,3 +2,5 @@
 domain_name        = "twojadomena.click"
 create_hosted_zone = false   # domena kupiona w Route 53 => strefa już istnieje
 github_repo        = "Tom0-000/ProjektBSWiAW"
+github_repo_with_ids = "Tom0-000@365646970/ProjektBSWiAW@1485990309"
+alert_email          = "twoj-email@przyklad.pl"

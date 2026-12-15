@@ -32,3 +32,8 @@ variable "db_instance_class" {
   type        = string
   default     = "db.t4g.micro"
 }
+
+variable "alert_email" {
+  description = "E-mail na alerty bezpieczeństwa (R-05) — trzeba potwierdzić subskrypcję z maila od AWS"
+  type        = string
+}
