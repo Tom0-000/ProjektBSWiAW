@@ -2,7 +2,7 @@
 {% block title %}{{ post.title }}{% endblock %}
 {% block content %}
 <article class="card">
-  {# [W-08] Treść użytkownika zawsze przez autoescape; nigdy |safe ani mark_safe #}
+  {# [W-08] Treść użytkownika zawsze przez autoescape #}
   <h1>{{ post.title }}</h1>
   <p class="muted">{{ post.author.username }} · {{ post.created_at|date:"Y-m-d H:i" }}</p>
   <div class="body">{{ post.body|linebreaksbr }}</div>

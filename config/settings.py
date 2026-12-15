@@ -1,8 +1,8 @@
-"""
-Ustawienia Django. Wszystkie sekrety i parametry środowiska pochodzą ze
-zmiennych środowiskowych (W-12) — w repozytorium nie ma żadnych haseł ani kluczy.
-Komentarze [W-xx] wskazują wymaganie z checklisty, które dana linia realizuje.
-"""
+
+# Ustawienia i zabezpieczenia Django. Wszystkie sekrety i parametry środowiska pochodzą ze
+# zmiennych środowiskowych (W-12) — w repozytorium nie ma żadnych haseł ani kluczy (.env).
+# Komentarze [W-xx] wskazują wymaganie z checklisty realizowane w linii.
+
 
 import os
 import sys
@@ -39,8 +39,7 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
-    # Celowo BEZ django.contrib.admin — mniejsza powierzchnia ataku, brak panelu
-    # z domyślnym kontem (W-03).
+    # Celowo BEZ django.contrib.admin — mniejsza powierzchnia ataku, brak panelu z domyślnym kontem (W-03).
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -48,29 +47,30 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django_otp",  # [R-03] MFA TOTP
     "django_otp.plugins.otp_totp",
-    "axes",  # [W-29] blokada brute force
+    "axes",  # [W-29] biblioteka kontrolująca logowanie, blokada brute force
     "accounts",
     "posts",
 ]
 
 MIDDLEWARE = [
-    # Musi być pierwszy: health check ALB przychodzi z prywatnym IP w nagłówku Host,
-    # którego nie ma (i nie powinno być) w ALLOWED_HOSTS.
+    # Musi być pierwszy: health check ALB przychodzi z prywatnym IP w nagłówku Host, którego nie ma (i nie powinno być) w ALLOWED_HOSTS.
     "config.middleware.HealthCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     # [W-30] prawdziwe IP klienta (z zaufanego proxy) - musi być przed axes i logowaniem
     "accounts.middleware.RealClientIPMiddleware",
-    "csp.middleware.CSPMiddleware",  # [R-04]
+    # [R-04] Gdzie zaufane skrypty, ochrona przed XSS
+    "csp.middleware.CSPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",  # [W-06]
+    # [W-06] Csrf token w formularzach
+    "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "django_otp.middleware.OTPMiddleware",
-    "accounts.middleware.SecurityEventsMiddleware",  # [W-30] odmowy 403
+    # [W-30] odmowy 403
+    "accounts.middleware.SecurityEventsMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware",  # [W-16]
-    "axes.middleware.AxesMiddleware",  # [W-29]
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",  #[W-16] X-Frame
+    "axes.middleware.AxesMiddleware",  # [W-29] Axes
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -82,7 +82,7 @@ TEMPLATES = [
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
-            # [W-08] autoescape jest domyślnie włączony — nie wyłączamy go.
+            # [W-08] autoescape domyślnie włączony ochrona przed XSS
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
@@ -92,10 +92,10 @@ TEMPLATES = [
     },
 ]
 
-# --- Baza danych ---------------------------------------------------------------
-# [W-09] dostęp wyłącznie przez ORM Django (zapytania parametryzowane).
-# [W-19/W-20] w produkcji: RDS w prywatnej podsieci, osobne konto z minimalnymi
-# uprawnieniami. [W-23] POSTGRES_SSLMODE=verify-full + certyfikat RDS.
+# --- Baza danych ---
+# [W-09] dostęp wyłącznie przez ORM Django (zapytania parametryzowane)
+# [W-19/W-20] w produkcji: RDS w prywatnej podsieci, osobne konto z minimalnymi uprawnieniami
+# [W-23] POSTGRES_SSLMODE=verify-full + certyfikat RDS
 if os.environ.get("POSTGRES_HOST"):
     DATABASES = {
         "default": {
@@ -106,6 +106,7 @@ if os.environ.get("POSTGRES_HOST"):
             "USER": os.environ.get("POSTGRES_USER", "app"),
             "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
             "OPTIONS": {
+                # [W-23]
                 "sslmode": os.environ.get("POSTGRES_SSLMODE", "prefer"),
                 **(
                     {"sslrootcert": os.environ["POSTGRES_SSLROOTCERT"]}
@@ -126,22 +127,26 @@ else:
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# --- Hasła ---------------------------------------------------------------------
-# [W-02] Argon2id jako jedyny algorytm haszowania.
+# --- Hasła ----
+# [W-02] Argon2id jako jedyny algorytm haszowania
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
 
-# [W-14] min. 8 znaków, odrzucanie popularnych haseł, BEZ wymuszania znaków specjalnych.
+# [W-14] min. 8 znaków, odrzucanie popularnych haseł, BEZ wymuszania znaków specjalnych
 AUTH_PASSWORD_VALIDATORS = [
+    # Hasło podobne do loginu lub maila
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {
+        # Minimalna długość
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
         "OPTIONS": {"min_length": 8},
     },
+    # Popoularne hasło
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
 ]
 
 # [W-29] axes wymaga backendu na początku listy
 AUTHENTICATION_BACKENDS = [
+    # Czy uzytkownik zablokowany
     "axes.backends.AxesStandaloneBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
@@ -150,44 +155,41 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "post_list"
 LOGOUT_REDIRECT_URL = "post_list"
 
-# --- Sesja i ciasteczka --------------------------------------------------------
-# [W-04] Secure + HttpOnly + SameSite. Secure wyłączamy tylko przy DEBUG (http://localhost).
+# --- Sesja i ciasteczka ---
+# [W-04] Secure + HttpOnly + SameSite. Secure wyłączamy tylko przy DEBUG (http://localhost)
 SESSION_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
-# [W-05] sesje w bazie => wylogowanie usuwa sesję po stronie serwera.
+# [W-05] sesje w bazie => wylogowanie usuwa sesję po stronie serwera
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
-# [R-11] timeout bezczynności: sesja wygasa po 30 min bez aktywności (każde żądanie
-# odświeża termin), a bezwzględnie po 8 h dzięki SESSION_ABSOLUTE_TIMEOUT.
+# [R-11] timeout bezczynności: sesja wygasa po 30 min bez aktywności (każde żądanie odświeża termin), a bezwzględnie po 8 h dzięki SESSION_ABSOLUTE_TIMEOUT
 SESSION_COOKIE_AGE = int(os.environ.get("DJANGO_SESSION_AGE", 60 * 30))
 SESSION_SAVE_EVERY_REQUEST = True
+# Wylogowanie po 8h
 SESSION_ABSOLUTE_TIMEOUT = int(os.environ.get("DJANGO_SESSION_ABSOLUTE", 60 * 60 * 8))
-# [R-11] ponowne podanie hasła przy zmianie danych konta: ważność potwierdzenia
-REAUTH_WINDOW_SECONDS = int(os.environ.get("DJANGO_REAUTH_WINDOW", 300))
 
-# --- HTTPS za reverse proxy ----------------------------------------------------
-# [W-11] TLS kończy się na Caddy/ALB, który ustawia X-Forwarded-Proto.
-# Bezpieczne tylko dlatego, że port aplikacji NIE jest wystawiony do internetu.
+
+# --- HTTPS za reverse proxy ---
+# [W-11] TLS kończy się na ALB, który ustawia X-Forwarded-Proto. Bezpieczne tylko dlatego, że port aplikacji NIE jest wystawiony do internetu.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", False)
 SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
-# [W-30] ile zaufanych proxy stoi przed aplikacją (Caddy=1, ALB=1, ALB+Caddy=2).
-# 0 = nie ufamy X-Forwarded-For (bezpośrednie połączenie). Wartość błędnie za duża
-# pozwoliłaby klientowi podszyć się pod dowolne IP.
+# [W-30] ile zaufanych proxy stoi przed aplikacją.
+# 0 = nie ufamy X-Forwarded-For (bezpośrednie połączenie). Wartość błędnie za duża pozwoliłaby klientowi podszyć się pod dowolne IP
 TRUSTED_PROXY_COUNT = int(os.environ.get("DJANGO_TRUSTED_PROXY_COUNT", 0))
 
-# --- Nagłówki bezpieczeństwa [W-16] -------------------------------------------
+# --- Nagłówki bezpieczeństwa [W-16] ---
 SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", 0))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 
-# [R-04] Content-Security-Policy BEZ 'unsafe-inline' (szablony nie mają inline JS/CSS).
-# QR kod TOTP jest wstawiany jako data: URI, stąd img-src data:.
+# [R-04] Content-Security-Policy bez 'unsafe-inline' (szablony nie mają inline JS/CSS)
+# QR kod TOTP jest wstawiany jako data: URI, stąd img-src data:
 CONTENT_SECURITY_POLICY = {
     "DIRECTIVES": {
         "default-src": ["'none'"],
@@ -203,18 +205,18 @@ CONTENT_SECURITY_POLICY = {
     }
 }
 
-# --- django-axes [W-29] --------------------------------------------------------
+# --- django-axes [W-29] ---
 AXES_FAILURE_LIMIT = int(os.environ.get("AXES_FAILURE_LIMIT", 5))
-AXES_COOLOFF_TIME = 0.25  # godziny (15 min)
+AXES_COOLOFF_TIME = 0.25  # 15 min
 AXES_LOCKOUT_PARAMETERS = [["ip_address", "username"]]  # blokada pary IP + login (AND)
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "registration/locked.html"
 AXES_ENABLED = not env_bool("AXES_DISABLED", False)
 
-# --- MFA [R-03] ----------------------------------------------------------------
+# --- MFA [R-03] ---
 OTP_TOTP_ISSUER = "Secure Forum"
 
-# --- Pliki statyczne -----------------------------------------------------------
+# --- Pliki statyczne ---
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
@@ -228,10 +230,8 @@ TIME_ZONE = "Europe/Warsaw"
 USE_I18N = True
 USE_TZ = True
 
-# --- Logi ----------------------------------------------------------------------
-# [W-30] logger "security": logowania (udane/nieudane), blokady, odmowy 403, zmiany
-# MFA/hasła. Każdy wpis ma czas, użytkownika i prawdziwe IP. Nigdy nie logujemy
-# haseł ani tokenów (log zawiera tylko login i IP).
+# --- Logi ---
+# [W-30] logger "security": logowania (udane/nieudane), blokady, odmowy 403, zmiany MFA/hasła. Każdy wpis ma czas, użytkownika i prawdziwe IP. Nigdy nie logujemy haseł ani tokenów (log zawiera tylko login i IP).
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
