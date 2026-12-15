@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Forum{% endblock %}</title>
-  {# Zasada projektu: ZERO inline JS/CSS — tylko pliki statyczne (ułatwia CSP, R-04) #}
+  {# Zasada projektu: bez inline JS/CSS — tylko pliki statyczne ( R-04) #}
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script src="{% static 'js/app.js' %}" defer></script>
 </head>

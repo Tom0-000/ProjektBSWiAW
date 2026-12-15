@@ -66,7 +66,6 @@ MIDDLEWARE = [
     # [W-06] Csrf token w formularzach
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "django_otp.middleware.OTPMiddleware",
     # [W-30] odmowy 403
     "accounts.middleware.SecurityEventsMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",

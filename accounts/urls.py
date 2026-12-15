@@ -13,7 +13,7 @@ urlpatterns = [
         ),
         name="login",
     ),
-    # [W-05/W-06] LogoutView w Django 5 przyjmuje tylko POST i usuwa sesję z bazy.
+    # [W-05/W-06] LogoutView w Django 5 przyjmuje tylko POST i usuwa sesję z bazy
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("", views.account, name="account"),
     path("mfa/setup/", views.mfa_setup, name="mfa_setup"),
