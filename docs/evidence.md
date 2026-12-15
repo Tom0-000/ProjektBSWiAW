@@ -24,7 +24,7 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 | W-08 | A | `test_W08_*` + demo: post z `<script>` wyświetla się jako tekst | 🟩 |
 | W-09 | A | `test_W09_*` + `grep -rn "raw(\|cursor\|extra(" --include=*.py` daje pusty wynik; CodeQL bez alertów SQLi | 🟩 |
 | W-10 | A | `test_W10_*` + demo: żądanie z pominięciem `maxlength` (curl/DevTools) | 🟩 |
-| W-11 | B/C | `img/W-11-ssllabs.png` (A/A+), `scans/W-11-https-sslscan.txt` (sslscan + `curl -I http://` → 301/308); smoke test w jobie *Deploy* | 🟩 brakuje zrzutu SSL Labs (sslscan ✅) |
+| W-11 | B/C | `img/W-11-ssllabs.png` (A/A+), `scans/W-11-https-sslscan.txt` (sslscan + `curl -I http://` → 301/308); smoke test w jobie *Deploy* | ✅ |
 | W-12 | C | `.gitignore`, `.env.example`, pre-commit gitleaks, job `gitleaks` w CI (cała historia), push protection | ✅ |
 | W-13 | C | [`README`](../README.md), [`architecture`](architecture.md), [`security-decisions`](security-decisions.md), [`cicd`](cicd.md), [`team`](team.md), [`ai-usage`](ai-usage.md) | 🟨 brak imion w team.md |
 
@@ -43,11 +43,11 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 |---|---|---|---|
 | W-14 | A | `test_W14_*` | 🟩 |
 | W-15 | A | `test_W15_*` + demo | 🟩 |
-| W-16 | A/C | `img/W-16-securityheaders.png` + `scans/W-16-W-17-headers-git.txt`; ZAP (10020, 10021 = FAIL) | 🟩 brakuje zrzutu securityheaders (nagłówki ✅ w scans/) |
+| W-16 | A/C | `img/W-16-securityheaders.png` + `scans/W-16-W-17-headers-git.txt`; ZAP (10020, 10021 = FAIL) | ✅ |
 | W-17 | A/C | `test_W17_*` (404/403 bez stack trace, `/.git/config` → 404, DEBUG wyłączony); `scans/W-16-W-17-headers-git.txt` z produkcji; smoke test w *Deploy*; ZAP (10023, 90022 = FAIL) | ✅ |
 | W-18 | A | `test_W18_no_secrets_in_url`; logowanie przez POST, sesja w ciasteczku; ZAP (10024 = FAIL) | ✅ |
 
-| W-21 | C | Zakładka *Checks* w dowolnym PR: job „Testy (w tym testy bezpieczeństwa)” → `img/W-21-pr-checks.png` | ✅ |
+| W-21 | C | Każdy PR: CI (testy, w tym testy bezpieczeństwa, pip-audit, gitleaks, Trivy, ZAP) i CodeQL `on: pull_request` → `img/W-21-pr-checks.png` | ✅ |
 
 ## Próg 4,0
 
@@ -55,10 +55,10 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 |---|---|---|---|
 | W-22 | B | [`alb.tf`](../infra/alb.tf): ALB w 2 strefach, HTTP→HTTPS 301, TLS 1.2/1.3, `drop_invalid_header_fields`; zrzut ALB + target group `healthy` (health check `/healthz`) → `img/W-22-alb-target-group.png` | 🟩 |
 | W-23 | B | Po stronie bazy `rds.force_ssl=1` (parameter group `secure-forum-pg17`, odrzuca połączenia bez TLS); po stronie aplikacji `POSTGRES_SSLMODE=verify-full` + certyfikat CA Amazon RDS w obrazie ([`Dockerfile`](../Dockerfile)); `SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid();` → `t` → `img/W-23-ssl.png` | 🟩 |
-| W-24 | C | [`deploy.yml`](../.github/workflows/deploy.yml): run po merge → `img/W-24-deploy-run.png`; krok „Kto wdraża” = `assumed-role/github-actions-deploy`; brak kluczy w repo; [`infra/github-oidc.tf`](../infra/github-oidc.tf) | 🟩 |
+| W-24 | C | [`deploy.yml`](../.github/workflows/deploy.yml): automatyczny run po merge do `main` → `img/W-24-deploy-run.png` (CI → Wdrożenie na AWS); krok „Kto wdraża” = `assumed-role/github-actions-deploy` → `img/W-24-kto-wdraza.png`; brak kluczy w repo; [`infra/github-oidc.tf`](../infra/github-oidc.tf) | ✅ |
 | W-25 | C | `img/W-25-branch-protection.png` + `img/W-25-push-odrzucony.png` ([instrukcja](github-settings.md)) | 🟩 |
-| W-26 | C | [`codeql.yml`](../.github/workflows/codeql.yml) + Security → Code scanning → `img/W-26-codeql.png` | 🟩 brakuje zrzutu Code scanning (alert Log Injection ✅) |
-| W-27 | C | Job `SCA (pip-audit)` w CI + Dependabot alerts/PR-y → `img/W-27-dependabot.png` | ✅ |
+| W-26 | C | [`codeql.yml`](../.github/workflows/codeql.yml) + Security → Code scanning: 0 otwartych, 3 alerty Log Injection naprawione → `img/W-26-codeql.png`, `img/W-26-codeql-log-injection.png` | ✅ |
+| W-27 | C | Job `SCA (pip-audit)` w CI (demo: Django 4.2 → 95 podatności, merge zablokowany → `img/W-27-pip-audit.png`) + Dependabot: 0 alertów, PR-y z aktualizacjami zmergowane → `img/W-27-dependabot.png` | ✅ |
 | W-28 | C | Secret scanning + push protection (`img/W-26-28-code-security.png`) + job `gitleaks` | 🟩 |
 | W-29 | A | `test_W29_*`; demo: 5 błędnych prób → odpowiedź 429 (django-axes) | ✅ |
 | W-30 | A | `test_W30_*`; fragment logu `SECURITY ... login_failed user=... ip=...` (prawdziwe IP zza ALB, bez haseł) | 🟩 |
@@ -76,8 +76,8 @@ Wymagane co najmniej 2. Spełnione: R-01, R-02, R-03, R-04, R-05, R-06, R-07, R-
 | R-03 | A | `test_R03_*`; demo logowania z kodem TOTP | ✅ |
 | R-04 | A | `test_R04_*`; nagłówek `Content-Security-Policy` na produkcji → `img/R-04-securityheaders.png`; reguły ZAP 10038/10055 → FAIL | 🟩 |
 | R-05 | B | [`logging.tf`](../infra/logging.tf): logi kontenera w CloudWatch Logs `/secure-forum/app` (sterownik `awslogs`, retencja 30 dni), metryka z wpisów `login_failed`, alarm `secure-forum-many-failed-logins` (≥5 w 5 min) z mailem przez SNS. Demo: 5 nieudanych logowań → alarm *In alarm* + mail → `img/R-05-cloudwatch-logs.png`, `img/R-05-alarm.png` | 🟩 |
-| R-06 | C | Job `DAST (ZAP baseline)` w `ci.yml`; `deploy` ma `needs: ci` → czerwony ZAP = brak wdrożenia. Demo: PR psujący nagłówek (np. usunięcie `X_FRAME_OPTIONS`) → czerwony check | ✅ |
-| R-07 | C | Job `Obraz (Trivy + non-root)`: log Trivy + „Kontener działa jako: app (uid=10001)” → `img/R-07-trivy.png` | ✅ |
+| R-06 | C | Job `DAST (ZAP baseline)` w `ci.yml`; `deploy` ma `needs: ci` → czerwone CI = brak wdrożenia. Demo: PR z podatnym Django, wymagane checki czerwone, merge zablokowany → `img/R-06-czerwony-pr.png` | ✅ |
+| R-07 | C | Job `Obraz (Trivy + non-root)`: kontener działa jako `app (uid=10001)` → `img/R-07-non-root.png`; Trivy: Debian 0, Python 0, Django 4.2 w demo 20 HIGH/CRITICAL → `img/R-07-trivy.png` | ✅ |
 | R-08 | C | Wymaga **dwóch** środowisk (staging + produkcja) i akceptacji wdrożenia na produkcję. Mamy tylko `production` (ograniczone do `main`), więc R-08 nie liczymy | ⬜ brak środowiska staging |
 | R-09 | B | Hasło główne RDS w Secrets Manager (`manage_master_user_password`). Konfiguracja aplikacji z hasłami (`SECRET_KEY`, hasła `app` i `migrator`) w sekrecie `secure-forum/app-env` ([`secrets.tf`](../infra/secrets.tf)). Serwer pobiera ją przy każdym wdrożeniu rolą IAM instancji ([`render_env.sh`](../deploy/render_env.sh)) i trzyma tylko w RAM (`/run/secure-forum`); na dysku brak plików z hasłami. Dowód: sekret w konsoli + `ls -l /opt/app/.env` → dowiązanie do `/run` → `img/R-09-secrets-manager.png` | 🟩 |
 | R-11 | A | `test_R11_*`; demo timeoutu i ponownego podania hasła | ✅ |

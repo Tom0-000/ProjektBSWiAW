@@ -9,7 +9,7 @@ CIS AWS).
 - **Adres:** https://forumprojekt2026.com
 - **Dokumentacja:** [`docs/`](docs/), czyli [architektura](docs/architecture.md),
   [decyzje bezpieczeństwa](docs/security-decisions.md), [CI/CD](docs/cicd.md),
-  [dowody](docs/evidence.md), [plan prac](docs/plan.md), [podział pracy](docs/team.md),
+  [dowody](docs/evidence.md), [podział pracy](docs/team.md),
   [użycie AI](docs/ai-usage.md), [ustawienia GitHub](docs/github-settings.md),
   [pentest](docs/pentest/README.md)
 
