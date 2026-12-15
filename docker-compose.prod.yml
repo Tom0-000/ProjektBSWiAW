@@ -7,8 +7,11 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8000"
+    # [R-05] logi idą do CloudWatch Logs (poza serwerem). Grupę i uprawnienia tworzy infra/logging.tf.
+    # `docker compose logs` nadal działa dzięki lokalnej kopii logów Dockera.
     logging:
-      driver: json-file
+      driver: awslogs
       options:
-        max-size: "10m"
-        max-file: "3"
+        awslogs-region: eu-central-1
+        awslogs-group: /secure-forum/app
+        awslogs-create-group: "false"

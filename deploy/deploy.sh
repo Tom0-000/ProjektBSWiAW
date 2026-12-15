@@ -7,6 +7,9 @@ cd "$(dirname "$0")/.."
 git -c safe.directory="$PWD" fetch --quiet origin main
 git -c safe.directory="$PWD" checkout --quiet --detach origin/main
 
+# [R-09] hasła z AWS Secrets Manager do pamięci RAM
+bash deploy/render_env.sh
+
 COMPOSE="docker compose -f docker-compose.prod.yml"
 $COMPOSE up -d --build --remove-orphans
 
