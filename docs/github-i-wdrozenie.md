@@ -47,6 +47,11 @@ czyść historię.
 
 ## 4. Przekazanie projektu osobie, która stawia go na AWS
 
+> **Aktualizacja (osoba B):** poniżej jest pierwotny plan przekazania. Faktyczne wdrożenie
+> opisuje [`infra/README.md`](../infra/README.md): zamiast Caddy jest load balancer AWS
+> (`DJANGO_TRUSTED_PROXY_COUNT=1`, zmienna `DOMAIN` nie jest już potrzebna), `.env` tworzy
+> skrypt `deploy/init_server.sh`, a hasła są w AWS Secrets Manager (R-09).
+
 Co ma zrobić ta osoba (szczegóły zasobów: [`deploy-aws.md`](deploy-aws.md)):
 
 1. Dostać zaproszenie do repo, sklonować je (pkt 1) i **pracować na własnej gałęzi**:

@@ -7,7 +7,7 @@ Run workflow*, potem pobrać artefakt `scan-results` i wrzucić pliki tutaj prze
 | Plik | Co pokazuje | Wymaganie |
 |---|---|---|
 | `W-11-https-sslscan.txt` | przekierowanie HTTP→HTTPS, protokoły TLS, szyfry, certyfikat | W-11 |
-| `W-16-W-17-headers-git.txt` | nagłówki bezpieczeństwa, `/.git/config` i `/.env` → 404, strona 404 bez stack trace | W-16, W-17 |
+| `W-16-W-17-headers-git.txt` | nagłówki bezpieczeństwa, `/.git/config` → 404, `/.env` → 403 (blokuje WAF, R-01), strona 404 bez stack trace | W-16, W-17, R-01 |
 | `W-31-nmap-top1000.txt`, `W-31-nmap-wybrane.txt` | z internetu otwarte tylko 80/443 | W-31 |
 | `W-19-rds-niedostepna.txt` | port 5432 bazy nieosiągalny z internetu | W-19 |
 | `W-32-zap-baseline.html` / `.json` / `.md` | raport ZAP baseline z produkcji | W-32 |
