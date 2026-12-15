@@ -4,8 +4,9 @@ Prosta aplikacja społecznościowa (posty i komentarze). Powstaje na zaliczenie
 przedmiotu i ma spełniać checklistę bezpieczeństwa (OWASP ASVS 5.0, OWASP CI/CD Top 10,
 CIS AWS).
 
-- **Stack:** Python 3.13, Django 5.2 LTS, PostgreSQL (Amazon RDS), gunicorn, Caddy, Docker
-- **Chmura:** AWS (EC2 + RDS; docelowo ALB, WAF)
+- **Stack:** Python 3.13, Django 5.2 LTS, PostgreSQL (Amazon RDS), gunicorn, Docker
+- **Chmura:** AWS (WAF, ALB, EC2, RDS, Secrets Manager, CloudWatch), infrastruktura w Terraformie ([`infra/`](infra/))
+- **Adres:** https://forumprojekt2026.com
 - **Dokumentacja:** [`docs/`](docs/), czyli [architektura](docs/architecture.md),
   [decyzje bezpieczeństwa](docs/security-decisions.md), [CI/CD](docs/cicd.md),
   [dowody](docs/evidence.md), [plan prac](docs/plan.md), [podział pracy](docs/team.md),

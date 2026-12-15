@@ -30,6 +30,25 @@
 - MFA TOTP (R-03): włączanie z kodem QR, wymagany kod przy logowaniu, błędny kod liczy się do blokady.
 - Content-Security-Policy bez `unsafe-inline` (R-04).
 
+## Co konkretnie zrobiła osoba B
+
+- Infrastruktura AWS w Terraformie (R-02) w [`infra/`](../infra/): VPC z podsieciami publicznymi
+  i prywatnymi, security groups, RDS, EC2, ALB, certyfikat ACM i rekordy Route 53; domena
+  `forumprojekt2026.com`.
+- HTTPS i load balancer (W-11, W-22): ALB z TLS 1.2/1.3, przekierowanie HTTP→HTTPS,
+  health check `/healthz` ([`config/middleware.py`](../config/middleware.py)).
+- Baza (W-19, W-20, W-23): RDS bez publicznego IP, wymuszony TLS z weryfikacją certyfikatu,
+  konta `migrator` i `app` z minimalnymi uprawnieniami ([`deploy/init_server.sh`](../deploy/init_server.sh)).
+- Hardening sieci (W-31): z internetu tylko 80/443 na ALB, bez SSH (SSM Session Manager), IMDSv2.
+- Wdrożenie na serwer: [`deploy/`](../deploy/), integracja roli OIDC osoby C z instancją
+  i naprawa warunku zaufania (format `sub` z ID repozytorium, diagnoza przez CloudTrail).
+- WAF z własnymi regułami (R-01, [`infra/waf.tf`](../infra/waf.tf)).
+- Logi w CloudWatch i alarm na serię nieudanych logowań (R-05, [`infra/logging.tf`](../infra/logging.tf)).
+- Hasła w AWS Secrets Manager, na serwerze tylko w RAM (R-09, [`infra/secrets.tf`](../infra/secrets.tf),
+  [`deploy/render_env.sh`](../deploy/render_env.sh)).
+- Dokumentacja: [`architecture.md`](architecture.md), [`deploy-aws.md`](deploy-aws.md),
+  [`infra/README.md`](../infra/README.md), część infrastrukturalna [`security-decisions.md`](security-decisions.md).
+
 ## Co konkretnie zrobiła osoba C
 
 - Pipeline [`ci.yml`](../.github/workflows/ci.yml): testy, pip-audit, gitleaks, Trivy + kontrola
