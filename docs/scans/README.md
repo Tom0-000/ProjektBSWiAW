@@ -29,3 +29,29 @@ docker run --rm -v "$PWD:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
 ```
 
 Skanujemy tylko własną domenę.
+
+## Wyniki z 15.12.2026 (workflow „Skany produkcji”, po wdrożeniu WAF)
+
+| Skan | Wynik | Ocena |
+|---|---|---|
+| `curl -sI http://` | `301` → `https://forumprojekt2026.com:443/` (ALB) | ✅ W-11 |
+| sslscan | tylko TLS 1.2 i 1.3, szyfry AEAD/ECDHE, brak kompresji i renegocjacji, certyfikat Amazon RSA 2048 ważny do 29.06.2027 | ✅ W-11 |
+| nagłówki `https://` | HSTS (1 rok), CSP bez `unsafe-inline`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, COOP | ✅ W-16, R-04 |
+| `/.git/config` | `404` z aplikacji | ✅ W-17 |
+| `/.env` | `403`, blokada WAF (reguła `block-scanner-paths`) | ✅ R-01 |
+| strona 404 | własna strona „Nie znaleziono (404)”, bez stack trace | ✅ W-17 |
+| nmap top 1000 | otwarte tylko 80 i 443 (AWS ELB), reszta filtrowana | ✅ W-31 |
+| nmap 22, 3306, 5432, 8000, 8080 | wszystkie `filtered` (SSH wyłączone, port aplikacji tylko z ALB) | ✅ W-31 |
+| `nc` do RDS:5432 | endpoint wskazuje prywatny adres `10.0.11.58`, połączenie z internetu: timeout | ✅ W-19 |
+| ZAP baseline | PASS 59, WARN 8, FAIL 1 (analiza niżej) | ✅ W-32 |
+
+### Analiza znalezisk ZAP
+
+| Alert | Gdzie | Analiza | Decyzja |
+|---|---|---|---|
+| **FAIL** 10038 brak CSP | `/robots.txt` (403) | Odpowiedź generuje AWS WAF przy blokadzie (nagłówek `Server: awselb/2.0`, brak HSTS i innych nagłówków aplikacji), żądanie nie dociera do Django. Wszystkie odpowiedzi aplikacji mają CSP. Strona blokady nie zawiera treści ani skryptów | Ryzyko zaakceptowane (niskie). Możliwa poprawka: `custom_response` z nagłówkami w regule WAF |
+| 10035 brak HSTS | `/robots.txt`, `/sitemap.xml` (403) | Ta sama przyczyna: strona blokady WAF. Odpowiedzi aplikacji mają HSTS | jak wyżej |
+| 10036 `Server: awselb/2.0` | odpowiedzi ALB | Ujawnia tylko, że to AWS ELB, bez wersji oprogramowania; nagłówka ALB nie da się wyłączyć | zaakceptowane |
+| 10098 `Access-Control-Allow-Origin: *` | `/static/css/app.css`, `/static/js/app.js` | WhiteNoise udostępnia publiczne pliki statyczne innym domenom; nie zawierają danych użytkownika | zaakceptowane |
+| 90004 brak COEP/CORP, 10063 brak Permissions-Policy | strony aplikacji | Nagłówki dodatkowe, nie wymagane w W-16; aplikacja nie korzysta z kamery, mikrofonu ani zasobów z innych domen | do rozważenia (A) |
+| 10049, 10015, 10031 | — | Informacyjne (cache, atrybuty formularzy); 10031 to formularz logowania, Django escapuje wartości (W-08) | brak działań |

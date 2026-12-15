@@ -1,0 +1,14 @@
+# Nmap 7.98 scan initiated Tue Dec 15 21:06:32 2026 as: nmap -Pn -sS -p 22,3306,5432,8000,8080 -oN out/W-31-nmap-wybrane.txt forumprojekt2026.com
+Nmap scan report for forumprojekt2026.com (63.180.79.31)
+Host is up.
+Other addresses for forumprojekt2026.com (not scanned): 63.186.191.76
+rDNS record for 63.180.79.31: ec2-63-180-79-31.eu-central-1.compute.amazonaws.com
+
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+3306/tcp filtered mysql
+5432/tcp filtered postgresql
+8000/tcp filtered http-alt
+8080/tcp filtered http-proxy
+
+# Nmap done at Tue Dec 15 21:06:35 2026 -- 1 IP address (1 host up) scanned in 3.59 seconds

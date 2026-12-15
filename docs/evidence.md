@@ -24,7 +24,7 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 | W-08 | A | `test_W08_*` + demo: post z `<script>` wyświetla się jako tekst | 🟩 |
 | W-09 | A | `test_W09_*` + `grep -rn "raw(\|cursor\|extra(" --include=*.py` daje pusty wynik; CodeQL bez alertów SQLi | 🟩 |
 | W-10 | A | `test_W10_*` + demo: żądanie z pominięciem `maxlength` (curl/DevTools) | 🟩 |
-| W-11 | B/C | `img/W-11-ssllabs.png` (A/A+), `scans/W-11-https-sslscan.txt` (sslscan + `curl -I http://` → 301/308); smoke test w jobie *Deploy* | 🟩 |
+| W-11 | B/C | `img/W-11-ssllabs.png` (A/A+), `scans/W-11-https-sslscan.txt` (sslscan + `curl -I http://` → 301/308); smoke test w jobie *Deploy* | 🟩 brakuje zrzutu SSL Labs (sslscan ✅) |
 | W-12 | C | `.gitignore`, `.env.example`, pre-commit gitleaks, job `gitleaks` w CI (cała historia), push protection | ✅ |
 | W-13 | C | [`README`](../README.md), [`architecture`](architecture.md), [`security-decisions`](security-decisions.md), [`cicd`](cicd.md), [`team`](team.md), [`ai-usage`](ai-usage.md) | 🟨 brak imion w team.md |
 
@@ -43,10 +43,10 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 |---|---|---|---|
 | W-14 | A | `test_W14_*` | 🟩 |
 | W-15 | A | `test_W15_*` + demo | 🟩 |
-| W-16 | A/C | `img/W-16-securityheaders.png` + `scans/W-16-W-17-headers-git.txt`; ZAP (10020, 10021 = FAIL) | 🟩 |
-| W-17 | A/C | `test_W17_*` (404/403 bez stack trace, `/.git/config` → 404, DEBUG wyłączony); `scans/W-16-W-17-headers-git.txt` z produkcji; smoke test w *Deploy*; ZAP (10023, 90022 = FAIL) | 🟩 |
+| W-16 | A/C | `img/W-16-securityheaders.png` + `scans/W-16-W-17-headers-git.txt`; ZAP (10020, 10021 = FAIL) | 🟩 brakuje zrzutu securityheaders (nagłówki ✅ w scans/) |
+| W-17 | A/C | `test_W17_*` (404/403 bez stack trace, `/.git/config` → 404, DEBUG wyłączony); `scans/W-16-W-17-headers-git.txt` z produkcji; smoke test w *Deploy*; ZAP (10023, 90022 = FAIL) | ✅ |
 | W-18 | A | `test_W18_no_secrets_in_url`; logowanie przez POST, sesja w ciasteczku; ZAP (10024 = FAIL) | ✅ |
-| W-19 | B | Terraform `publicly_accessible=false` + SG; `scans/W-19-rds-niedostepna.txt` (nc z internetu → brak połączenia) | 🟩 |
+| W-19 | B | Terraform `publicly_accessible=false` + SG; `scans/W-19-rds-niedostepna.txt` (nc z internetu → brak połączenia) | ✅ |
 | W-20 | B | `\du` w psql: użytkownik aplikacji bez `SUPERUSER`/`CREATEDB`/`CREATEROLE` → `img/W-20-du.png` | 🟩 |
 | W-21 | C | Zakładka *Checks* w dowolnym PR: job „Testy (w tym testy bezpieczeństwa)” → `img/W-21-pr-checks.png` | ✅ |
 
@@ -58,13 +58,13 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 | W-23 | B | `sslmode=verify-full` + `SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid();` → `t` | 🟩 |
 | W-24 | C | [`deploy.yml`](../.github/workflows/deploy.yml): run po merge → `img/W-24-deploy-run.png`; krok „Kto wdraża” = `assumed-role/github-actions-deploy`; brak kluczy w repo; [`infra/github-oidc.tf`](../infra/github-oidc.tf) | 🟩 |
 | W-25 | C | `img/W-25-branch-protection.png` + `img/W-25-push-odrzucony.png` ([instrukcja](github-settings.md)) | 🟩 |
-| W-26 | C | [`codeql.yml`](../.github/workflows/codeql.yml) + Security → Code scanning → `img/W-26-codeql.png` | 🟩 |
-| W-27 | C | Job `SCA (pip-audit)` w CI + Dependabot alerts/PR-y → `img/W-27-dependabot.png` | 🟨 otwarte PR-y Dependabota |
+| W-26 | C | [`codeql.yml`](../.github/workflows/codeql.yml) + Security → Code scanning → `img/W-26-codeql.png` | 🟩 brakuje zrzutu Code scanning (alert Log Injection ✅) |
+| W-27 | C | Job `SCA (pip-audit)` w CI + Dependabot alerts/PR-y → `img/W-27-dependabot.png` | ✅ |
 | W-28 | C | Secret scanning + push protection (`img/W-26-28-code-security.png`) + job `gitleaks` | 🟩 |
 | W-29 | A | `test_W29_*`; demo: 5 błędnych prób → odpowiedź 429 (django-axes) | ✅ |
 | W-30 | A | `test_W30_*`; fragment logu `SECURITY ... login_failed user=... ip=...` (prawdziwe IP zza ALB, bez haseł) | 🟩 |
-| W-31 | B/C | Zrzut SG; `scans/W-31-nmap-top1000.txt` i `scans/W-31-nmap-wybrane.txt` (otwarte tylko 80/443, 22 zamknięty/filtrowany) | 🟩 |
-| W-32 | C | `scans/` z workflow „Skany produkcji”: nmap, sslscan, ZAP baseline (`W-32-zap-baseline.html`) + ZAP przy każdym PR | 🟨 skany produkcji do uruchomienia |
+| W-31 | B/C | Zrzut SG; `scans/W-31-nmap-top1000.txt` i `scans/W-31-nmap-wybrane.txt` (otwarte tylko 80/443, 22 zamknięty/filtrowany) | ✅ |
+| W-32 | C | `scans/` z workflow „Skany produkcji” (15.12): nmap, sslscan, ZAP baseline (`W-32-zap-baseline.html`) + ZAP przy każdym PR. Analiza znalezisk w [`scans/README.md`](scans/README.md) | ✅ |
 
 ## Próg 4,5 (elementy rozszerzone)
 
