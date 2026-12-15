@@ -144,3 +144,14 @@ def test_W10_too_long_comment_rejected(client, alice, alice_post):
 
 def test_healthz(client):
     assert client.get("/healthz").content == b"ok"
+
+
+def test_healthz_works_for_alb_with_private_ip_host(client):
+    """Health check ALB przychodzi z prywatnym IP w nagłówku Host (W-22)."""
+    response = client.get("/healthz", HTTP_HOST="10.0.1.25")
+    assert response.status_code == 200
+
+
+def test_unknown_host_rejected_for_normal_pages(client):
+    response = client.get("/", HTTP_HOST="evil.example.com")
+    assert response.status_code == 400

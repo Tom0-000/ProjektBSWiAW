@@ -1,11 +1,8 @@
-"""
-[W-03] Dowód braku domyślnych kont.
 
-Uruchom na produkcji:  python manage.py audit_default_accounts
-Sprawdza, czy którekolwiek konto ma hasło z listy typowych domyślnych haseł
-albo hasło równe nazwie użytkownika (admin/admin, test/test). Kod wyjścia != 0,
-jeśli coś znaleziono — nadaje się też do CI / smoke testu po wdrożeniu.
-"""
+# [W-03] Dowód braku domyślnych kont.
+#
+# Uruchomic na produkcji:  python manage.py audit_default_accounts
+# Sprawdza, czy którekolwiek konto ma hasło z listy typowych domyślnych haseł albo hasło równe nazwie użytkownika (admin/admin, test/test). Kod wyjścia != 0, jeśli coś znaleziono — nadaje się też do CI / smoke testu po wdrożeniu.
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError

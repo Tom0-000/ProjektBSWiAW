@@ -1,0 +1,2 @@
+# Skrypty uruchamiane na Linuksie (EC2) muszą mieć końce linii LF, także po checkout na Windows
+*.sh text eol=lf

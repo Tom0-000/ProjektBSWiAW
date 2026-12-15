@@ -1,10 +1,9 @@
-"""
-Widoki postów i komentarzy.
 
-[W-06] Każda operacja zmieniająca dane przyjmuje wyłącznie POST (require_POST /
-require_http_methods) i jest chroniona tokenem CSRF.
-[W-07] Własność obiektu sprawdzana na serwerze w get_owned_or_403().
-"""
+# Widoki postów i komentarzy.
+#
+# [W-06] Każda operacja zmieniająca dane przyjmuje wyłącznie POST (require_POST / require_http_methods) i jest chroniona tokenem CSRF.
+# [W-07] Własność obiektu sprawdzana na serwerze w get_owned_or_403().
+
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -18,7 +17,7 @@ from .models import Comment, Post
 
 
 def get_owned_or_403(model, pk, user):
-    """Zwraca obiekt tylko jeśli należy do użytkownika; w przeciwnym razie 403."""
+    #Zwraca obiekt tylko jeśli należy do użytkownika; w przeciwnym razie 403.
     obj = get_object_or_404(model, pk=pk)
     if obj.author_id != user.id:
         raise PermissionDenied
@@ -49,7 +48,8 @@ def post_create(request):
     form = PostForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         post = form.save(commit=False)
-        post.author = request.user  # autor zawsze z sesji, nigdy z formularza
+        # autor zawsze z sesji
+        post.author = request.user
         post.save()
         messages.success(request, "Post dodany.")
         return redirect("post_detail", pk=post.pk)
