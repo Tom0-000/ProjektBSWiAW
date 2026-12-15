@@ -1,0 +1,51 @@
+### curl -sI https://forumprojekt2026.com/
+HTTP/2 405 
+date: Tue, 15 Dec 2026 21:06:03 GMT
+content-type: text/html; charset=utf-8
+content-length: 0
+server: gunicorn
+allow: GET
+x-frame-options: DENY
+vary: Cookie
+content-security-policy: img-src 'self' data:; form-action 'self'; connect-src 'self'; script-src 'self'; base-uri 'self'; default-src 'none'; object-src 'none'; font-src 'self'; frame-ancestors 'none'; style-src 'self'
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+referrer-policy: same-origin
+cross-origin-opener-policy: same-origin
+
+### https://forumprojekt2026.com/.git/config
+HTTP 404
+### https://forumprojekt2026.com/.env
+HTTP 403
+### strona 404 (bez stack trace?)
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Błąd 404</title>
+  
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/" class="brand">Forum</a>
+      
+        <a href="/accounts/login/">Zaloguj</a>
+        <a href="/accounts/register/">Załóż konto</a>
+      
+    </nav>
+  </header>
+  <main>
+    
+    
+<h1>Nie znaleziono (404)</h1>
+<p>Taka strona nie istnieje.</p>
+<p><a href="/">Strona główna</a></p>
+
+  </main>
+</body>
+</html>
+
