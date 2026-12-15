@@ -59,7 +59,6 @@
 - [`scans.yml`](../.github/workflows/scans.yml): nmap, sslscan, ZAP na produkcji.
 - Ustawienia repo ([`github-settings.md`](github-settings.md)): branch protection, secret
   scanning, Dependabot, environment `production`.
-- Dokumentacja: [`cicd.md`](cicd.md), [`evidence.md`](evidence.md), ten plik, [`ai-usage.md`](ai-usage.md),
-  [`pentest/`](pentest/).
+- Dokumentacja: [`cicd.md`](cicd.md), [`evidence.md`](evidence.md), ten plik, [`ai-usage.md`](ai-usage.md).
 
 Wkład każdej osoby widać w historii PR-ów (*Insights → Contributors*).
