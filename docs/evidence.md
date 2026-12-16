@@ -7,7 +7,7 @@ albo link do pipeline'u.
 Status: ✅ zrobione, z dowodem (test w CI, kod, wynik skanu, zrzut albo demo na żywo na zaliczeniu) · ⬜ nie zrobione
 Osoba: A = aplikacja, B = infrastruktura, C = CI/CD i dokumentacja.
 
-Konwencja nazw zrzutów: `img/<ID>-<krótki-opis>.png`, np. demo na żywo.
+Konwencja nazw zrzutów: `img/<ID>-<krótki-opis>.png`, np. `img/W-25-ruleset-1.png`.
 Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzucamy do `scans/`.
 
 ## Próg 3,0
@@ -48,7 +48,6 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 | W-18 | A | `test_W18_no_secrets_in_url`; logowanie przez POST, sesja w ciasteczku; ZAP (10024 = FAIL) | ✅ |
 | W-19 | B | RDS w prywatnej podsieci, `publicly_accessible=false`, SG wpuszcza 5432 tylko z EC2 ([`database.tf`](../infra/database.tf), [`security_groups.tf`](../infra/security_groups.tf)); z internetu: endpoint wskazuje prywatny adres, połączenie → timeout → [`scans/W-19-rds-niedostepna.txt`](scans/W-19-rds-niedostepna.txt) | ✅ |
 | W-20 | B | Konta w bazie z [`init_server.sh`](../deploy/init_server.sh): `migrator` (właściciel schematu, tylko migracje przy wdrożeniu) i `app` (tylko SELECT/INSERT/UPDATE/DELETE, bez DDL i bez uprawnień admina); aplikacja łączy się kontem `app`. Demo na żywo: `\du` i nieudane `CREATE TABLE` jako `app` | ✅ |
-
 | W-21 | C | Każdy PR: CI (testy, w tym testy bezpieczeństwa, pip-audit, gitleaks, Trivy, ZAP) i CodeQL `on: pull_request` → `img/W-21-pr-checks.png` | ✅ |
 
 ## Próg 4,0
@@ -67,11 +66,10 @@ Wyniki skanów z workflow „Skany produkcji” (artefakt `scan-results`) wrzuca
 | W-31 | B/C | SG: z internetu tylko 80/443 do ALB, port 8000 tylko z ALB, brak SSH (administracja przez SSM) ([`security_groups.tf`](../infra/security_groups.tf)); nmap z internetu: otwarte tylko 80/443, 22/5432/8000 filtrowane → [`scans/W-31-nmap-top1000.txt`](scans/W-31-nmap-top1000.txt), [`scans/W-31-nmap-wybrane.txt`](scans/W-31-nmap-wybrane.txt) | ✅ |
 | W-32 | C | Workflow „Skany produkcji” (15.12): sslscan, nmap, ZAP baseline → [`scans/`](scans/), raport [`W-32-zap-baseline.html`](scans/W-32-zap-baseline.html); analiza znalezisk w [`scans/README.md`](scans/README.md). Dodatkowo ZAP przy każdym PR (job `DAST (ZAP baseline)`) | ✅ |
 
-
-
 ## Próg 4,5 (elementy rozszerzone)
 
-Wymagane co najmniej 2. Spełnione: R-01, R-02, R-03, R-04, R-05, R-06, R-07, R-09, R-11, R-12 (10 z wymaganych 2).
+Wymagane co najmniej 2. Spełnione: R-01, R-02, R-03, R-04, R-05, R-06, R-07, R-09, R-11, R-12.
+Nie realizujemy: R-08, R-10, R-13.
 
 | ID | Osoba | Jak pokazujemy | Status |
 |---|---|---|---|
@@ -82,15 +80,17 @@ Wymagane co najmniej 2. Spełnione: R-01, R-02, R-03, R-04, R-05, R-06, R-07, R-
 | R-05 | B | [`logging.tf`](../infra/logging.tf): logi kontenera w CloudWatch Logs `/secure-forum/app` (sterownik `awslogs`, retencja 30 dni), metryka z wpisów `login_failed`, alarm `secure-forum-many-failed-logins` (≥5 w 5 min) z mailem przez SNS. Demo: 5 nieudanych logowań → alarm *In alarm* + mail → `img/R-05-alarm.png` | ✅ |
 | R-06 | C | Job `DAST (ZAP baseline)` w `ci.yml`; `deploy` ma `needs: ci` → czerwone CI = brak wdrożenia. Demo: PR z podatnym Django, wymagane checki czerwone, merge zablokowany → `img/R-06-czerwony-pr.png` | ✅ |
 | R-07 | C | Job `Obraz (Trivy + non-root)`: kontener działa jako `app (uid=10001)` → `img/R-07-non-root.png`; Trivy: Debian 0, Python 0, Django 4.2 w demo 20 HIGH/CRITICAL → `img/R-07-trivy.png` | ✅ |
-| R-08 | C | Wymaga **dwóch** środowisk (staging + produkcja) i akceptacji wdrożenia na produkcję. Mamy tylko `production` (ograniczone do `main`), więc R-08 nie liczymy | ⬜ brak środowiska staging |
+| R-08 | — | Nie realizujemy: wymaga osobnego środowiska staging (mamy tylko produkcję) | ⬜ |
 | R-09 | B | Hasło główne RDS w Secrets Manager (`manage_master_user_password`). Konfiguracja aplikacji z hasłami (`SECRET_KEY`, hasła `app` i `migrator`) w sekrecie `secure-forum/app-env` ([`secrets.tf`](../infra/secrets.tf)). Serwer pobiera ją przy każdym wdrożeniu rolą IAM instancji ([`render_env.sh`](../deploy/render_env.sh)) i trzyma tylko w RAM (`/run/secure-forum`); na dysku brak plików z hasłami. Dowód: sekret w konsoli + `ls -l /opt/app/.env` → dowiązanie do `/run` → demo na żywo | ✅ |
+| R-10 | — | Nie realizujemy: brak CDN, ruch idzie przez WAF i ALB | ⬜ |
 | R-11 | A | `test_R11_*`; demo timeoutu i ponownego podania hasła | ✅ |
 | R-12 | A | [`asvs.md`](asvs.md): samoocena ASVS L1 dla V6, V7, V8 | ✅ |
+| R-13 | — | Nie realizujemy | ⬜ |
 
 ## Próg 5,0
 
 | ID | Osoba | Jak pokazujemy | Status |
 |---|---|---|---|
-| P-01 | wszyscy | Raport zespołu partnerskiego w [`pentest/`](pentest/) | ⬜ |
-| P-02 | wszyscy | [`pentest-response.md`](pentest-response.md): każde znalezisko poprawione (link do PR) albo zaakceptowane | ⬜ |
-| P-03 | wszyscy | Nasz raport dla partnera w [`pentest/`](pentest/) | ⬜ |
+| P-01 | wszyscy | Raport z pentestu wykonanego przez inny zespół | ⬜ |
+| P-02 | wszyscy | Odpowiedź na każde znalezisko: poprawione albo zaakceptowane ryzyko | ⬜ |
+| P-03 | wszyscy | Raport z naszego pentestu innego zespołu | ⬜ |

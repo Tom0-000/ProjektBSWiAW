@@ -1,6 +1,6 @@
 # CI/CD i bezpieczeństwo łańcucha dostaw
 
-Odpowiada: osoba C. Wymagania: W-12, W-21, W-24…W-28, W-32, R-06, R-07, R-08.
+Odpowiada: osoba C. Wymagania: W-12, W-21, W-24…W-28, W-32, R-06, R-07.
 
 ## Przepływ
 
@@ -34,7 +34,7 @@ flowchart LR
 |---|---|---|---|
 | `.github/workflows/ci.yml` | każdy PR, wywoływany przez deploy | `tests`, `sca`, `gitleaks`, `container`, `zap` | W-21, W-27, W-12/W-28, R-07, R-06, W-32 |
 | `.github/workflows/codeql.yml` | PR, push do main, co tydzień | CodeQL `python` i `actions` (`security-extended`) | W-26 |
-| `.github/workflows/deploy.yml` | push do main (= merge PR) | `ci` (reusable) → `deploy` | W-24, R-06, R-08 |
+| `.github/workflows/deploy.yml` | push do main (= merge PR) | `ci` (reusable) → `deploy` | W-24, R-06 |
 | `.github/workflows/scans.yml` | ręcznie i co tydzień | nmap, sslscan, curl, ZAP baseline na produkcji | W-32, dowody W-11, W-16, W-17, W-19, W-31 |
 | `.github/dependabot.yml` | co tydzień | PR-y z aktualizacjami pip, akcji i obrazu Dockera | W-27 |
 | `.pre-commit-config.yaml` | przy każdym commicie lokalnie | gitleaks, wykrywanie kluczy prywatnych | W-12 |
@@ -62,7 +62,7 @@ flowchart LR
 | Brak `pull_request_target` | PR z forka nie dostaje sekretów ani tokenu z zapisem | CICD-SEC-4 |
 | OIDC zamiast kluczy AWS | W repo i w GitHub Secrets nie ma długoterminowych kluczy. Token żyje ~1 h | CICD-SEC-6, W-24 |
 | Rola IAM ufa tylko `repo:Tom0-000@<ID>/ProjektBSWiAW@<ID>:environment:production` i może tylko `ssm:SendCommand` do jednej instancji | Nawet przejęty workflow nie zrobi nic poza wdrożeniem. Niezmienne ID właściciela i repo w warunku chronią przed przejęciem nazwy: gdyby repo usunięto, a ktoś obcy założył nowe o tej samej nazwie, rola mu nie zaufa | CICD-SEC-2 |
-| Environment `production` ograniczone do gałęzi main, opcjonalnie z wymaganą akceptacją | Wdrożenie tylko z kodu po review | CICD-SEC-1, R-08 |
+| Environment `production` ograniczone do gałęzi main, opcjonalnie z wymaganą akceptacją | Wdrożenie tylko z kodu po review | CICD-SEC-1 |
 | Wdrożenie przez SSM, nie SSH | Port 22 zamknięty (W-31), brak klucza SSH w sekretach | W-31 |
 | Sekrety w CI generowane losowo w czasie joba i maskowane (`::add-mask::`) | W logach nie ma haseł | W-12 |
 
