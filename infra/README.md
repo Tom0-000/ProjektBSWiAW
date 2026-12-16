@@ -86,7 +86,7 @@ Wtedy wejdź na `https://<domena>`.
 Workflow `.github/workflows/deploy.yml` (osoba C) używa środowiska GitHub `production`.
 GitHub → repo → **Settings → Environments → production** (utwórz, jeśli go nie ma):
 - *Environment secrets*: `AWS_DEPLOY_ROLE_ARN` = output `github_deploy_role_arn`
-- *Repository variables* (Settings → Secrets and variables → Actions → Variables, nie environment variables, bo „Skany produkcji” nie działają w środowisku `production`): `AWS_REGION` = `eu-central-1`, `EC2_INSTANCE_ID` = output `instance_id`, `DOMAIN` = Twoja domena
+- *Repository variables*: `AWS_REGION` = `eu-central-1`, `EC2_INSTANCE_ID` = output `instance_id`, `DOMAIN` = Twoja domena
 - *Deployment branches*: tylko `main`
 
 Od teraz każdy merge do `main` po zielonym CI wdraża się sam (zakładka Actions → *Deploy*).
