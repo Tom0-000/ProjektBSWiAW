@@ -73,12 +73,12 @@ Settings → Rules → *Rulesets* → **New branch ruleset** (albo klasycznie Se
 Test na zaliczenie: `git push origin main` bezpośrednio → odrzucone
 (`docs/img/W-25-push-odrzucony.png`).
 
-## 5. Environment `production` (W-24, R-08) → `docs/img/W-24-environment.png`
+## 5. Environment `production` (W-24) → `docs/img/W-24-environment.png`
 
 Settings → Environments → **New environment** → `production`:
 
 - **Deployment branches and tags:** *Selected branches and tags* → dodać `main`
-- **Required reviewers:** (opcjonalnie, R-08) 1 osoba z zespołu. Wtedy każde wdrożenie
+- **Required reviewers:** (opcjonalnie) 1 osoba z zespołu. Wtedy każde wdrożenie
   czeka na kliknięcie *Approve and deploy*.
 - **Environment secrets:** `AWS_DEPLOY_ROLE_ARN` (patrz [`cicd.md`](cicd.md))
 
