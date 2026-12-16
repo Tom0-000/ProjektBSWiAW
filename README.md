@@ -19,6 +19,7 @@ bezpieczne wytwarzanie i wdrażanie oprogramowania. Projekt zaliczeniowy oparty 
 - [Struktura repozytorium](#struktura-repozytorium)
 - [Zasady pracy](#zasady-pracy)
 - [Znane ograniczenia](#znane-ograniczenia)
+- [Prezentacja](#prezentacja)
 - [Dokumentacja i zespół](#dokumentacja-i-zespół)
 
 ## Co potrafi aplikacja
@@ -172,6 +173,23 @@ Uwaga: zasoby AWS kosztują, po zakończeniu projektu trzeba wykonać `terraform
 - Brak resetu hasła przez e-mail.
 - Brak listy aktywnych sesji.
 - Nowe widoki wymagają ręcznego dodania kontroli dostępu (brak globalnej domyślnej odmowy).
+
+## Prezentacja
+
+Wspólna prezentacja zespołu (udostępniona na Teams, poza repozytorium)
+pokazuje spełnione wymagania w kolejności z checklisty:
+
+| Część | Zawartość |
+|---|---|
+| Wstęp | czym jest aplikacja, droga żądania, działanie w praktyce |
+| Próg 3,0 | W-01 – W-13 |
+| Próg 3,5 | W-14 – W-21 |
+| Próg 4,0 | W-22 – W-32 |
+| Próg 4,5 | R-01 – R-07, R-09, R-11, R-12 |
+| Podsumowanie | testy, ograniczenia i elementy niezrobione |
+
+Przy wymaganiach są fragmenty kodu oraz dowody: zrzuty, wyniki skanów lub opis działania.
+Prezentacja powstała z pomocą AI, szczegóły w [Użycie AI](docs/ai-usage.md).
 
 ## Dokumentacja i zespół
 
